@@ -1,4 +1,4 @@
-import React, { useState } from 'react'
+import { useState } from 'react'
 import Progressbar from '../components/Progressbar'
 import hermanQuestions from '../assets/data/hermanQuestions.js'
 import Quistion from '../components/Question.jsx'
@@ -43,7 +43,7 @@ function Quiz() {
     )
 
     if (!allAnswered) {
-      setError('من فضلك جاوب على كل الأسئلة قبل ما تكمل.')
+      setError('Please answer all questions before proceeding.')
       return
     }
 
@@ -55,6 +55,8 @@ function Quiz() {
       const {dominantTypes} = calculateResults();
       navigate(`/destination?persona=${encodeURIComponent(dominantTypes[0])}`);
     }
+
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
   const handlePrevious = () => {
@@ -110,7 +112,7 @@ function Quiz() {
 
       {error && <p className="text-red-500 mb-4">{error}</p>}
 
-      <div className="actions flex justify-between">
+      <div className="actions mt-2 mb-2 w-[70%] flex justify-between max-[1024px]:w-[95%]">
         <button
           className="bg-gray-300 text-gray-700 py-2 px-4 rounded-md hover:bg-gray-400"
           onClick={handlePrevious}

@@ -1,0 +1,110 @@
+import { Swiper, SwiperSlide } from 'swiper/react'
+import { Autoplay, Navigation, Pagination } from 'swiper/modules'
+import 'swiper/css'
+import 'swiper/css/navigation'
+import 'swiper/css/pagination'
+
+function PlaceModal({ place, isOpen, setIsOpen }) {
+  if (!isOpen) return null
+
+  return (
+    <div
+      onClick={() => setIsOpen(false)}
+      className="place-modal fixed top-0 left-0 w-full h-full flex justify-center z-50"
+    >
+      <div
+        onClick={(e) => e.stopPropagation()}
+        className="place-modal-content bg-white p-8 rounded-lg max-w-3xl w-full relative overflow-auto shadow-lg"
+      >
+        <div className="place-video">
+          <iframe
+            className="rounded-lg mt-4"
+            width="688"
+            height="387"
+            src="https://www.youtube.com/embed/TMkoX1kfyDs"
+            title="The Evolution of Ancient Egypt's Pyramids | Lost Treasures of Egypt"
+            frameBorder="0"
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+            referrerPolicy="strict-origin-when-cross-origin"
+            allowFullScreen
+          ></iframe>
+        </div>
+
+        {place.images?.length > 0 && (
+          <div className="place-img mt-4">
+            <Swiper
+              modules={[Navigation, Pagination, Autoplay]}
+              navigation
+              pagination={{ clickable: true }}
+              spaceBetween={10}
+              slidesPerView={1}
+              className="rounded-lg"
+              loop={true}
+              autoplay={{ delay: 3000, disableOnInteraction: false }}
+            >
+              {place.images.map((img, i) => (
+                <SwiperSlide key={i}>
+                  <img
+                    src={img}
+                    alt={`${place.name} ${i + 1}`}
+                    className="w-full h-auto rounded-lg"
+                  />
+                </SwiperSlide>
+              ))}
+            </Swiper>
+          </div>
+        )}
+
+        <div className="place-details mt-4">
+          <p className="text-gray-700 mb-2">{place.description}</p>
+          <p className="text-gray-700 mb-2"><strong>Location:</strong> {place.location}</p>
+        </div>
+
+        <div className="grid grid-cols-2 gap-4 mt-4">
+          <div className="place-best-time mb-2 p-2 rounded-lg shadow-lg">
+            <p className="text-gray-700"><strong>Best Time to Visit:</strong> {place.bestTime}</p>
+          </div>
+          <div className="place-crowded-time mb-2 p-2 rounded-lg shadow-lg">
+            <p className="text-gray-700"><strong>Most Crowded Time:</strong> {place.crowdedTime}</p>
+          </div>
+          <div className="place-ticket mb-2 p-2 rounded-lg shadow-lg">
+            <p className="text-gray-700"><strong>Ticket Price:</strong> {place.ticket}</p>
+          </div>
+          <div className="place-kids mb-2 p-2 rounded-lg shadow-lg">
+            <p className="text-gray-700"><strong>Suitable for Kids:</strong> {place.kids}</p>
+          </div>
+          <div className="place-facilities mb-2 p-2 rounded-lg shadow-lg">
+            <p className="text-gray-700"><strong>Facilities:</strong> {place.facilities}</p>
+          </div>
+          <div className="place-rating mb-2 p-2 rounded-lg shadow-lg">
+            <p className="text-gray-700"><strong>Rating:</strong> {place.rating}</p>
+          </div>
+          <div className="place-tags mb-2 p-2 rounded-lg shadow-lg">
+            <p className="text-gray-700"><strong>Tags:</strong> {place.tags.join(', ')}</p>
+          </div>
+          <div className="place-tips mb-2 p-2 rounded-lg shadow-lg">
+            <p className="text-gray-700"><strong>Tips:</strong> {place.tips}</p>
+          </div>
+          <div className="place-warnings mb-2 p-2 rounded-lg shadow-lg">
+            <p className="text-gray-700"><strong>Warnings:</strong> {place.warnings}</p>
+          </div>
+          <div className="place-value mb-2 p-2 rounded-lg shadow-lg">
+            <p className="text-gray-700"><strong>Value:</strong> {place.value}</p>
+          </div>
+        </div>
+        <div className="map-link w-auto p-auto mt-4 flex justify-center">
+          <a
+            href={place.map}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="w-34 bg-blue-500 text-white hover:bg-blue-600 py-2 px-4 rounded-lg cursor-pointer"
+          >
+            View on Map
+          </a>
+        </div>
+      </div>
+    </div>
+  )
+}
+
+export default PlaceModal

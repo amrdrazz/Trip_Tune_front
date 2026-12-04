@@ -1,11 +1,9 @@
-import React from 'react'
-
 import { IoLocation } from "react-icons/io5";
 import { IoIosStar } from "react-icons/io";
 
-function PlaceCard({ place }) {
+function PlaceCard({ place, onClick }) {
   return (
-    <div className='place_card rounded-2xl overflow-hidden shadow-lg'>
+    <div className='place_card rounded-2xl overflow-hidden shadow-lg' onClick={onClick}>
         <div className="place_card_img h-50 overflow-hidden flex items-center justify-center">
             <img src={place.images[0]} alt={place.name} className='w-full min-h-full hover:scale-105 transition-transform duration-300' />
         </div>
@@ -21,7 +19,7 @@ function PlaceCard({ place }) {
             </div>
 
             <div className="tags flex flex-wrap gap-2">
-                {place.tags.map((tag, index) => (
+                {place.tags && place.tags.map((tag, index) => (
                     <span key={index} className="tag bg-gray-200 text-gray-800 shadow-md px-2 py-1 rounded-full text-sm">
                         {tag}
                     </span>

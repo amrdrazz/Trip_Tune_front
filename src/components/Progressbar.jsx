@@ -1,4 +1,3 @@
-import React from 'react'
 
 function Progressbar({ completed, total, showPercentage=true, color="#0d6efd", border=true }) {
   const percentage = (completed / total) * 100;

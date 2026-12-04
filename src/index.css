@@ -14,16 +14,17 @@
     display: none;
 }
 
-.links_auth_buttons{
-    display: none;
-}
-
 .description {
     display: -webkit-box;
     -webkit-box-orient: vertical;
     -webkit-line-clamp: 5;
     overflow: hidden;
     text-overflow: ellipsis;
+}
+
+.place-modal,
+.hotel-modal{
+    backdrop-filter: blur(10px);
 }
 
 @media (max-width: 1090px) {

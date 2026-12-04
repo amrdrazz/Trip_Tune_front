@@ -1,4 +1,4 @@
-import React, { useState } from 'react'
+import { useState } from 'react'
 import LOGO from '../assets/logo2.jpg'
 import { Link } from 'react-router-dom'
 
@@ -7,18 +7,18 @@ function Navbar() {
   const [ isLinksOpen, setIsLinksOpen ] = useState(false);
 
   return (
-    <header>
+    <header  onMouseLeave={() => setIsLinksOpen(false)}>
       <nav className="navbar flex items-center justify-between gap-12 py-2 px-24 border-b max-[480px]:px-4">
         <Link to={'/'} className="logo">
           <img src={LOGO} alt="Logo" className="h-16 max-[480px]:h-10" />
         </Link>
 
         <ul className={`links flex items-center gap-6 text-xl ${isLinksOpen ? 'active' : ''}`}>
-          <li><Link to="/">Home</Link></li>
-          <li><Link to="/quiz">Quiz</Link></li>
-          <li><Link to="/destination">Destinations</Link></li>
-          <li><Link to="/hotels">Hotels</Link></li>
-          <li><Link to="/contact">Contact</Link></li>
+          <li><Link to="/" onClick={() => setIsLinksOpen(false)}>Home</Link></li>
+          <li><Link to="/quiz" onClick={() => setIsLinksOpen(false)}>Quiz</Link></li>
+          <li><Link to="/destination" onClick={() => setIsLinksOpen(false)}>Destinations</Link></li>
+          <li><Link to="/hotels" onClick={() => setIsLinksOpen(false)}>Hotels</Link></li>
+          <li><Link to="/contact" onClick={() => setIsLinksOpen(false)}>Contact</Link></li>
 
           { 
             isLinksOpen && (

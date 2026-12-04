@@ -1,4 +1,3 @@
-import React from 'react'
 
 const options = [
     { en: "Strongly Agree", ar: "موافق جدًا", value: 5 }, 

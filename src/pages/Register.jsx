@@ -1,8 +1,7 @@
-import React from 'react'
 
 function Register() {
   return (
-    <div className='register bg-gray-50 flex items-center justify-center h-screen'>
+    <div className='register bg-gray-50 flex items-center justify-center h-[calc(100vh-81px)] max-[1090px]:h-[calc(100vh-125px)]'>
       <form action="/register" method="POST" className='bg-white p-8 rounded-lg shadow-lg w-150'>
         <h2 className='text-2xl font-bold mb-4'>Register</h2>
         <div className='mb-4'>

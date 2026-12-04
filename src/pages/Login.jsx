@@ -1,8 +1,7 @@
-import React from 'react'
 
 function Login() {
   return (
-    <div className='login bg-gray-50 flex items-center justify-center h-screen'>
+    <div className='login bg-gray-50 flex items-center justify-center h-[calc(100vh-81px)] max-[1090px]:h-[calc(100vh-125px)]'>
       <form action="/login" method="POST" className='bg-white p-8 rounded-lg shadow-lg w-150 max-[764px]:w-[90%]'>
         <h2 className='text-2xl font-bold mb-4'>Login Page</h2>
         <div className='mb-4'>

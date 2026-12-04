@@ -1,9 +1,8 @@
-import React from 'react'
 
 function Contact() {
   return (
     <div className='flex flex-col items-center justify-center h-[calc(100vh-81px)] gap-4'>
-      <div className="contact shadow-2xl p-10 rounded-xl flex flex-col gap-12 w-200">
+      <div className="contact shadow-2xl p-10 rounded-xl flex flex-col gap-12 w-200 max-[1024px]:w-[80%] max-[480px]:w-[95%]">
 
         <div className="contact_info">
           <h1 className='text-4xl font-bold'>Contact Us</h1>
