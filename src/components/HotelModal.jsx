@@ -1,3 +1,4 @@
+import SafeImage from './SafeImage'
 
 function HotelModal({ hotel, isOpen, setIsOpen }) {
   return (
@@ -13,7 +14,7 @@ function HotelModal({ hotel, isOpen, setIsOpen }) {
           &times;
         </button>
             <div className="hotel-img">
-                <img src={hotel.images[0]} alt={hotel.name} className="w-full h-auto rounded-lg mt-4" />
+                <SafeImage src={hotel.images?.[0]} alt={hotel.name} className="w-full h-auto rounded-lg mt-4" />
             </div>
 
             <div className="hotel-details mt-4">
