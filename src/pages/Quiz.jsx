@@ -4,10 +4,12 @@ import hermanQuestions from '../assets/data/hermanQuestions.js'
 import Quistion from '../components/Question.jsx'
 import { Link } from 'react-router-dom'
 import personas from '../assets/data/personas'
+import usePageTitle from '../hooks/usePageTitle'
 
 const QUESTIONS_PER_PAGE = 7
 
 function Quiz() {
+  usePageTitle('Quiz')
 
   const [currentPage, setCurrentPage] = useState(0);
   const [answers, setAnswers] = useState({});
@@ -132,11 +134,11 @@ function Quiz() {
 
           <div className="flex flex-wrap gap-3">
             {dominantTypes.map(t => (
-              <Link key={t} to={`/destination?persona=${t}`} className="bg-amber-400 font-bold rounded-lg px-5 py-2 text-lg">
+              <Link key={t} to={`/destination?persona=${t}`} className="btn-primary text-lg">
                 See {personas[t].name} places
               </Link>
             ))}
-            <button onClick={retake} className="bg-gray-300 font-bold rounded-lg px-5 py-2 text-lg cursor-pointer">Retake quiz</button>
+            <button onClick={retake} className="btn-secondary text-lg">Retake quiz</button>
           </div>
         </div>
       </div>
@@ -164,14 +166,14 @@ function Quiz() {
 
       <div className="actions mt-2 mb-2 w-[70%] flex justify-between max-[1024px]:w-[95%]">
         <button
-          className="bg-gray-300 text-gray-700 py-2 px-4 rounded-md hover:bg-gray-400"
+          className="btn-secondary"
           onClick={handlePrevious}
           disabled={currentPage === 0}
         >
           Previous
         </button>
         <button
-          className="bg-blue-500 text-white py-2 px-4 rounded-md hover:bg-blue-600"
+          className="btn-primary"
           onClick={handleNext}
         >
           {currentPage < totalPages - 1 ? 'Next' : 'Finish'}

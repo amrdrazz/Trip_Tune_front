@@ -46,7 +46,6 @@ const toHotel = h => ({
   description: h.about,
   facilities: Array.isArray(h.facilities) ? h.facilities.join(', ') : h.facilities,
   price: h.priceText,
-  rating: h.rating ? `${h.rating}/5` : '',
 })
 
 export const api = {
@@ -56,6 +55,10 @@ export const api = {
   login: body => request('/auth/login', { method: 'POST', body }),
   places: async query => (await request('/places', { query: { limit: 100, ...query } })).items.map(toPlace),
   hotels: async query => (await request('/hotels', { query: { limit: 100, ...query } })).items.map(toHotel),
+  counts: async () => {
+    const [p, h, c] = await Promise.all([request('/places', { query: { limit: 1 } }), request('/hotels', { query: { limit: 1 } }), request('/plans/cities')])
+    return { places: p.total, hotels: h.total, cities: c.cities.length }
+  },
   planCities: async () => (await request('/plans/cities')).cities,
   generatePlan: body => request('/plans/generate', { method: 'POST', body }),
   savePlan: body => request('/plans', { method: 'POST', body }),

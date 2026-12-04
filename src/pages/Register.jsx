@@ -1,8 +1,11 @@
 import { useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useNavigate, Link } from 'react-router-dom'
+import PasswordInput from '../components/PasswordInput'
+import usePageTitle from '../hooks/usePageTitle'
 import { api, saveSession } from '../api'
 
 function Register() {
+  usePageTitle('Sign up')
   const navigate = useNavigate()
   const [form, setForm] = useState({ username: '', email: '', password: '' })
   const [step, setStep] = useState('form') // form -> code
@@ -59,12 +62,12 @@ function Register() {
           {info && <p className='text-gray-700 mb-3'>{info}</p>}
           <div className='mb-4'>
             <label htmlFor="code" className='block text-gray-700 font-medium mb-2'>Code</label>
-            <input type="text" id="code" inputMode="numeric" maxLength={6} value={code} onChange={(e) => setCode(e.target.value)} required className='w-full border border-gray-300 rounded-lg py-2 px-4 focus:outline-none focus:ring-2 focus:ring-blue-500' />
+            <input type="text" id="code" inputMode="numeric" maxLength={6} value={code} onChange={(e) => setCode(e.target.value)} required className='w-full border border-gray-300 rounded-lg py-2 px-4 focus:outline-none focus:ring-2 focus:ring-amber-400' />
           </div>
           {error && <p className='text-red-600 mb-3'>{error}</p>}
           <div className='flex gap-3'>
-            <button type="submit" disabled={loading} className='bg-blue-500 hover:bg-blue-600 text-white font-bold py-2 px-4 rounded-lg transition-all disabled:opacity-60'>Verify</button>
-            <button type="button" onClick={resend} disabled={loading} className='bg-gray-300 font-bold py-2 px-4 rounded-lg transition-all disabled:opacity-60'>Resend code</button>
+            <button type="submit" disabled={loading} className='btn-primary'>Verify</button>
+            <button type="button" onClick={resend} disabled={loading} className='btn-secondary'>Resend code</button>
           </div>
         </form>
       </div>
@@ -74,21 +77,22 @@ function Register() {
   return (
     <div className={box}>
       <form onSubmit={handleRegister} className='bg-white p-8 rounded-lg shadow-lg w-150 max-[764px]:w-[90%]'>
-        <h2 className='text-2xl font-bold mb-4'>Register</h2>
+        <h2 className='text-2xl font-bold mb-4'>Sign up</h2>
         <div className='mb-4'>
           <label htmlFor="username" className='block text-gray-700 font-medium mb-2'>Username</label>
-          <input type="text" id="username" value={form.username} onChange={update('username')} required minLength={3} className='w-full border border-gray-300 rounded-lg py-2 px-4 focus:outline-none focus:ring-2 focus:ring-blue-500' />
+          <input type="text" id="username" value={form.username} onChange={update('username')} required minLength={3} className='w-full border border-gray-300 rounded-lg py-2 px-4 focus:outline-none focus:ring-2 focus:ring-amber-400' />
         </div>
         <div className='mb-4'>
           <label htmlFor="email" className='block text-gray-700 font-medium mb-2'>Email</label>
-          <input type="email" id="email" value={form.email} onChange={update('email')} required className='w-full border border-gray-300 rounded-lg py-2 px-4 focus:outline-none focus:ring-2 focus:ring-blue-500' />
+          <input type="email" id="email" value={form.email} onChange={update('email')} required className='w-full border border-gray-300 rounded-lg py-2 px-4 focus:outline-none focus:ring-2 focus:ring-amber-400' />
         </div>
         <div className='mb-4'>
           <label htmlFor="password" className='block text-gray-700 font-medium mb-2'>Password (8+ characters)</label>
-          <input type="password" id="password" value={form.password} onChange={update('password')} required minLength={8} className='w-full border border-gray-300 rounded-lg py-2 px-4 focus:outline-none focus:ring-2 focus:ring-blue-500' />
+          <PasswordInput id="password" value={form.password} onChange={update('password')} minLength={8} />
         </div>
         {error && <p className='text-red-600 mb-3'>{error}</p>}
-        <button type="submit" disabled={loading} className='bg-blue-500 hover:bg-blue-600 text-white font-bold py-2 px-4 rounded-lg transition-all disabled:opacity-60'>{loading ? 'Please wait...' : 'Register'}</button>
+        <button type="submit" disabled={loading} className='btn-primary'>{loading ? 'Please wait...' : 'Sign up'}</button>
+        <p className='mt-4 text-gray-600'>Already have an account? <Link to='/login' className='font-bold underline'>Log in</Link></p>
       </form>
     </div>
   )

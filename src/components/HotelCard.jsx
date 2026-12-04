@@ -1,6 +1,6 @@
 import SafeImage from './SafeImage'
 import { IoLocation } from "react-icons/io5";
-import { IoIosStar } from "react-icons/io";
+import Rating from './Rating';
 
 function HotelCard({ hotel, onClick }) {
   return (
@@ -15,7 +15,7 @@ function HotelCard({ hotel, onClick }) {
             <p className="text-gray-700 description">{hotel.description}</p>
 
             <div className="rating">
-                <span className='flex items-center gap-2'><IoIosStar className="fill-yellow-400 text-2xl" />{hotel.rating} reviews</span>
+                <Rating value={hotel.rating} />
                 {/* <span>({hotel.reviews}) reviews</span> */}
             </div>
             

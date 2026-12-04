@@ -1,5 +1,8 @@
 import { useState, useEffect } from 'react'
+import Skeleton from 'react-loading-skeleton'
+import 'react-loading-skeleton/dist/skeleton.css'
 import { api, getToken } from '../api'
+import usePageTitle from '../hooks/usePageTitle'
 
 // Each interest chip sends a few tags that exist in the places data.
 const interestOptions = [
@@ -26,6 +29,8 @@ function Photo({ src, alt, className }) {
 }
 
 function AIPlan() {
+  usePageTitle('AI Plan')
+  const [citiesLoading, setCitiesLoading] = useState(true)
   const [cities, setCities] = useState([])
   const [city, setCity] = useState('')
   const [days, setDays] = useState(3)
@@ -40,6 +45,7 @@ function AIPlan() {
     api.planCities()
       .then(list => { setCities(list); if (list.length) setCity(list[0]) })
       .catch(e => setError(e.message))
+      .finally(() => setCitiesLoading(false))
   }, [])
 
   const toggleInterest = (value) => {
@@ -83,15 +89,19 @@ function AIPlan() {
   if (!plan) {
     return (
       <div className="ai-plan w-[90%] max-w-3xl m-auto mb-10">
-        <h1 className="text-3xl font-bold text-center mt-6 mb-2">AI Trip Planner</h1>
+        <h1 className="text-3xl font-bold text-center mt-6 mb-2">AI Plan</h1>
         <p className="text-center text-gray-600 mb-6">Pick your trip details and get a full day by day plan.</p>
 
         <form onSubmit={handleSubmit} className="bg-white rounded-lg shadow-lg p-5 grid gap-4">
           <label className="grid gap-1">
             <span className="font-bold">Destination</span>
-            <select value={city} onChange={e => setCity(e.target.value)} className="border border-gray-400 rounded-lg p-2 text-lg">
-              {cities.map(c => <option key={c} value={c}>{c}</option>)}
-            </select>
+            {citiesLoading ? (
+              <div aria-busy="true" aria-label="Loading destinations"><Skeleton height={46} borderRadius={8} /></div>
+            ) : (
+              <select value={city} onChange={e => setCity(e.target.value)} className="border border-gray-400 rounded-lg p-2 text-lg">
+                {cities.map(c => <option key={c} value={c}>{c}</option>)}
+              </select>
+            )}
           </label>
 
           <label className="grid gap-1">
@@ -129,8 +139,8 @@ function AIPlan() {
 
           {error && <p className="text-red-600">{error}</p>}
 
-          <button type="submit" disabled={loading || !city} className="bg-amber-400 rounded-lg p-2 text-lg font-bold cursor-pointer disabled:opacity-60">
-            {loading ? 'Planning your trip...' : 'Create my plan'}
+          <button type="submit" disabled={citiesLoading || loading || !city} className="btn-primary text-lg">
+            {citiesLoading ? 'Loading destinations...' : loading ? 'Planning your trip...' : 'Create my plan'}
           </button>
         </form>
       </div>
@@ -156,7 +166,7 @@ function AIPlan() {
               <span key={i} className="bg-amber-400 text-black rounded-full px-3 py-1">{interestOptions.find(o => o.value === i)?.label}</span>
             ))}
           </div>
-          <button onClick={() => setPlan(null)} className="mt-5 bg-amber-400 text-black font-bold rounded-lg px-5 py-2 cursor-pointer hover:bg-amber-300">
+          <button onClick={() => setPlan(null)} className="btn-primary mt-5">
             ✏️ Edit form
           </button>
         </div>
@@ -178,6 +188,10 @@ function AIPlan() {
           </div>
         )}
 
+        {!plan.hotel && (
+          <p className="bg-amber-100 border border-amber-300 rounded-lg p-3 mt-6 text-gray-800">There are no hotels listed for {plan.city} yet, so this plan has no hotel and the cost covers food, transport and tickets only.</p>
+        )}
+
         {plan.itinerary.map((d) => (
           <section key={d.day} className="bg-white rounded-xl shadow-lg overflow-hidden mt-8">
             <div className="relative h-44 md:h-56">
@@ -185,6 +199,7 @@ function AIPlan() {
               <div className="absolute inset-0 bg-gradient-to-t from-black/70 to-transparent" />
               <div className="absolute bottom-0 p-5 text-white">
                 <span className="bg-amber-400 text-black font-bold rounded-full px-3 py-1 text-sm">Day {d.day}</span>
+                {d.area && <span className="ml-2 text-sm">{d.area}</span>}
               </div>
             </div>
 
@@ -206,9 +221,9 @@ function AIPlan() {
         ))}
 
         <div className="text-center mt-8">
-          <button onClick={() => setPlan(null)} className="bg-amber-400 font-bold rounded-lg px-6 py-2 text-lg cursor-pointer">✏️ Edit form</button>
+          <button onClick={() => setPlan(null)} className="btn-primary text-lg">✏️ Edit form</button>
           {getToken() ? (
-            <button onClick={handleSave} className="ml-3 bg-gray-300 font-bold rounded-lg px-6 py-2 text-lg cursor-pointer">Save plan</button>
+            <button onClick={handleSave} className="btn-secondary ml-3 text-lg">Save plan</button>
           ) : (
             <p className="text-gray-500 text-sm mt-3">Log in to save this plan.</p>
           )}

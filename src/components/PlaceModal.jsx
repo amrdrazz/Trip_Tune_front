@@ -1,4 +1,5 @@
 import SafeImage from './SafeImage'
+import { formatRating } from './Rating'
 import { Swiper, SwiperSlide } from 'swiper/react'
 import { Autoplay, Navigation, Pagination } from 'swiper/modules'
 import 'swiper/css'
@@ -84,7 +85,7 @@ function PlaceModal({ place, isOpen, setIsOpen }) {
             <p className="text-gray-700"><strong>Facilities:</strong> {place.facilities}</p>
           </div>
           <div className="place-rating mb-2 p-2 rounded-lg shadow-lg">
-            <p className="text-gray-700"><strong>Rating:</strong> {place.rating}</p>
+            <p className="text-gray-700"><strong>Rating:</strong> {formatRating(place.rating)}</p>
           </div>
           <div className="place-tags mb-2 p-2 rounded-lg shadow-lg">
             <p className="text-gray-700"><strong>Tags:</strong> {place.tags.join(', ')}</p>
@@ -104,7 +105,7 @@ function PlaceModal({ place, isOpen, setIsOpen }) {
             href={place.map}
             target="_blank"
             rel="noopener noreferrer"
-            className="w-34 bg-blue-500 text-white hover:bg-blue-600 py-2 px-4 rounded-lg cursor-pointer"
+            className="btn-primary text-center"
           >
             View on Map
           </a>
