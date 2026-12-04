@@ -1,10 +1,18 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import LOGO from '../assets/logo2.jpg'
 import { Link } from 'react-router-dom'
+import { getUser, logout } from '../api'
 
 function Navbar() {
 
   const [ isLinksOpen, setIsLinksOpen ] = useState(false);
+  const [ user, setUser ] = useState(getUser());
+
+  useEffect(() => {
+    const sync = () => setUser(getUser());
+    window.addEventListener('tt-auth', sync);
+    return () => window.removeEventListener('tt-auth', sync);
+  }, []);
 
   return (
     <header  onMouseLeave={() => setIsLinksOpen(false)}>
@@ -18,21 +26,37 @@ function Navbar() {
           <li><Link to="/quiz" onClick={() => setIsLinksOpen(false)}>Quiz</Link></li>
           <li><Link to="/destination" onClick={() => setIsLinksOpen(false)}>Destinations</Link></li>
           <li><Link to="/hotels" onClick={() => setIsLinksOpen(false)}>Hotels</Link></li>
+          <li><Link to="/plan" onClick={() => setIsLinksOpen(false)}>AI Plan</Link></li>
           <li><Link to="/contact" onClick={() => setIsLinksOpen(false)}>Contact</Link></li>
 
           { 
             isLinksOpen && (
               <li className="flex items-center gap-4 text-2xl w-[80%] justify-evenly">
-                <Link to="/register" className="register-button font-bold p-2 bg-gray-300 rounded-lg transition-all hover:scale-105 hover:-translate-y-0.5 text-nowrap">Sign up</Link>
-                <Link to="/login" className="login-button font-bold  p-2 text-gray-700 bg-amber-300 rounded-lg transition-all hover:scale-105 hover:-translate-y-0.5 text-nowrap">Log in</Link>
+                {user ? (
+                  <button onClick={() => { logout(); setIsLinksOpen(false); }} className="font-bold p-2 bg-gray-300 rounded-lg text-nowrap cursor-pointer">Log out ({user.username})</button>
+                ) : (
+                  <>
+                    <Link to="/register" onClick={() => setIsLinksOpen(false)} className="register-button font-bold p-2 bg-gray-300 rounded-lg transition-all hover:scale-105 hover:-translate-y-0.5 text-nowrap">Sign up</Link>
+                    <Link to="/login" onClick={() => setIsLinksOpen(false)} className="login-button font-bold  p-2 text-gray-700 bg-amber-300 rounded-lg transition-all hover:scale-105 hover:-translate-y-0.5 text-nowrap">Log in</Link>
+                  </>
+                )}
               </li>
             )
           }
         </ul>
 
         <div className="auth_buttons flex items-center gap-4 text-2xl">
-          <Link to="/register" className="register-button font-bold p-2 bg-gray-300 rounded-lg transition-all hover:scale-105 hover:-translate-y-0.5 text-nowrap">Sign up</Link>
-          <Link to="/login" className="login-button font-bold  p-2 text-gray-700 bg-amber-300 rounded-lg transition-all hover:scale-105 hover:-translate-y-0.5 text-nowrap">Log in</Link>
+          {user ? (
+            <>
+              <span className="font-bold text-gray-700">{user.username}</span>
+              <button onClick={logout} className="font-bold p-2 bg-gray-300 rounded-lg transition-all hover:scale-105 hover:-translate-y-0.5 text-nowrap cursor-pointer">Log out</button>
+            </>
+          ) : (
+            <>
+              <Link to="/register" className="register-button font-bold p-2 bg-gray-300 rounded-lg transition-all hover:scale-105 hover:-translate-y-0.5 text-nowrap">Sign up</Link>
+              <Link to="/login" className="login-button font-bold  p-2 text-gray-700 bg-amber-300 rounded-lg transition-all hover:scale-105 hover:-translate-y-0.5 text-nowrap">Log in</Link>
+            </>
+          )}
         </div>
 
         <div className="nav_togeler">

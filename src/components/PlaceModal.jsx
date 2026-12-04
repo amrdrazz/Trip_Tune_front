@@ -16,11 +16,17 @@ function PlaceModal({ place, isOpen, setIsOpen }) {
         onClick={(e) => e.stopPropagation()}
         className="place-modal-content bg-white p-8 rounded-lg max-w-3xl w-full relative overflow-auto shadow-lg"
       >
+        <button
+          type="button"
+          onClick={() => setIsOpen(false)}
+          aria-label="Close"
+          className="absolute top-3 right-3 w-9 h-9 flex items-center justify-center rounded-full bg-gray-100 hover:bg-gray-200 text-gray-700 text-xl leading-none cursor-pointer z-10"
+        >
+          &times;
+        </button>
         <div className="place-video">
           <iframe
-            className="rounded-lg mt-4"
-            width="688"
-            height="387"
+            className="rounded-lg mt-4 w-full aspect-video"
             src="https://www.youtube.com/embed/TMkoX1kfyDs"
             title="The Evolution of Ancient Egypt's Pyramids | Lost Treasures of Egypt"
             frameBorder="0"
