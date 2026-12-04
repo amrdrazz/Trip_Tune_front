@@ -4,6 +4,14 @@ function HotelModal({ hotel, isOpen, setIsOpen }) {
     isOpen && (
     <div onClick={() => setIsOpen(false)} className="hotel-modal fixed top-0 left-0 w-full h-full flex justify-center z-50">
         <div className="hotel-modal-content bg-white p-8 rounded-lg max-w-3xl w-full relative overflow-auto shadow-lg">
+            <button
+          type="button"
+          onClick={() => setIsOpen(false)}
+          aria-label="Close"
+          className="absolute top-3 right-3 w-9 h-9 flex items-center justify-center rounded-full bg-gray-100 hover:bg-gray-200 text-gray-700 text-xl leading-none cursor-pointer z-10"
+        >
+          &times;
+        </button>
             <div className="hotel-img">
                 <img src={hotel.images[0]} alt={hotel.name} className="w-full h-auto rounded-lg mt-4" />
             </div>
