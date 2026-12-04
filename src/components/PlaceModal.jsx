@@ -1,3 +1,4 @@
+import SafeImage from './SafeImage'
 import { Swiper, SwiperSlide } from 'swiper/react'
 import { Autoplay, Navigation, Pagination } from 'swiper/modules'
 import 'swiper/css'
@@ -50,7 +51,7 @@ function PlaceModal({ place, isOpen, setIsOpen }) {
             >
               {place.images.map((img, i) => (
                 <SwiperSlide key={i}>
-                  <img
+                  <SafeImage
                     src={img}
                     alt={`${place.name} ${i + 1}`}
                     className="w-full h-auto rounded-lg"
