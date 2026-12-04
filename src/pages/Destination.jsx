@@ -6,8 +6,14 @@ import { api } from '../api';
 
 import PlaceCard from '../components/PlaceCard';
 import PlaceModal from '../components/PlaceModal';
+import { CardSkeletonGrid } from '../components/CardSkeleton';
+import usePageTitle from '../hooks/usePageTitle';
+
+const PAGE_SIZE = 12;
 
 function Destination() {
+  usePageTitle('Destinations');
+  const [visible, setVisible] = useState(PAGE_SIZE);
 
   const [searchParams] = useSearchParams();
 
@@ -29,7 +35,7 @@ function Destination() {
 
   useEffect(() => {
     api.places({ vibe: persona, search: query })
-      .then(list => { setDestinations(list); setError(''); })
+      .then(list => { setDestinations(list); setVisible(PAGE_SIZE); setError(''); })
       .catch(e => setError(e.message))
       .finally(() => setLoading(false));
   }, [persona, query]);
@@ -58,18 +64,25 @@ function Destination() {
 
       <form onSubmit={(e) => { e.preventDefault(); setQuery(search.trim()); }} className='flex items-center justify-center gap-3 mb-6'>
         <input type="text" value={search} onChange={(e) => setSearch(e.target.value)} placeholder='Search for a destination...' className='border border-gray-400 rounded-lg p-2 text-lg' />
-        <button type='submit' className='bg-amber-400 rounded-lg p-2 text-lg cursor-pointer'>Search</button>
+        <button type='submit' className='btn-primary'>Search</button>
       </form>
 
-      {loading && <p className='text-center text-gray-600 mb-4'>Loading...</p>}
       {error && <p className='text-center text-red-600 mb-4'>{error}</p>}
       {!loading && !error && destinations.length === 0 && <p className='text-center text-gray-600 mb-4'>No places found.</p>}
 
       <div className="places w-[90%] m-auto grid grid-cols-2 gap-5 max-[764px]:grid-cols-1 mb-2">
-        {destinations.map((destination) => (
+        {loading && <CardSkeletonGrid count={6} />}
+        {destinations.slice(0, visible).map((destination) => (
           <PlaceCard key={destination.id} place={destination} onClick={() => openModal(destination)} />
         ))}
       </div>
+
+      {!loading && destinations.length > 0 && (
+        <div className='text-center my-6'>
+          <p className='text-gray-600 mb-2'>Showing {Math.min(visible, destinations.length)} of {destinations.length}</p>
+          {visible < destinations.length && <button onClick={() => setVisible(v => v + PAGE_SIZE)} className='btn-secondary'>Load more</button>}
+        </div>
+      )}
 
       <PlaceModal place={selectedPlace} isOpen={isModalOpen} setIsOpen={setIsModalOpen} />
     </div>

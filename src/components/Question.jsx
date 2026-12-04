@@ -18,9 +18,9 @@ function Quistion({ question, selectedOption, onOptionSelect }) {
         {options.map((option, index) => (
           <li key={index}>
             <button
-              className={`p-2 rounded-md cursor-pointer border border-transparent transition-all hover:border-blue-500 max-[764px]:p-1] ${
+              className={`p-2 rounded-md cursor-pointer border border-transparent transition-all hover:border-amber-400 max-[764px]:p-1] ${
                 selectedOption === option.value
-                  ? 'bg-blue-500 text-white'
+                  ? 'bg-amber-400 text-gray-900 font-bold'
                   : 'bg-gray-200 text-gray-700'
               }`}
               onClick={() => onOptionSelect(option.value)}

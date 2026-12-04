@@ -1,4 +1,5 @@
 import SafeImage from './SafeImage'
+import { formatRating } from './Rating'
 
 function HotelModal({ hotel, isOpen, setIsOpen }) {
   return (
@@ -24,7 +25,7 @@ function HotelModal({ hotel, isOpen, setIsOpen }) {
 
             <div className="grid grid-cols-2 gap-4 mt-4">
                 <div className="hotel-rating mb-2 p-2 rounded-lg shadow-lg">
-                    <p className="text-gray-700"><strong>Rating:</strong> {hotel.rating}</p>
+                    <p className="text-gray-700"><strong>Rating:</strong> {formatRating(hotel.rating)}</p>
                 </div>
 
                 <div className="hotel-facilities mb-2 p-2 rounded-lg shadow-lg">
@@ -37,7 +38,7 @@ function HotelModal({ hotel, isOpen, setIsOpen }) {
             </div>
 
             <div className="map-link w-auto p-auto mt-4 flex justify-center">
-                <a href={hotel.mapLink} target="_blank" rel="noopener noreferrer" className="w-34 bg-blue-500 text-white hover:bg-blue-600 py-2 px-4 rounded-lg cursor-pointer">
+                <a href={hotel.mapLink} target="_blank" rel="noopener noreferrer" className="btn-primary text-center">
                     View on Map
                 </a>
             </div>

@@ -1,4 +1,6 @@
 import Navbar from "./components/Navbar"
+import Footer from "./components/Footer"
+import NotFound from "./pages/NotFound"
 
 import Home from "./pages/Home"
 import Quiz from "./pages/Quiz"
@@ -27,8 +29,10 @@ function App() {
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Register />} />
 
-        <Route path="/*" element={<h1>Page Not Found</h1>} />
+        <Route path="/*" element={<NotFound />} />
       </Routes>
+
+      <Footer />
 
     </>
   )
