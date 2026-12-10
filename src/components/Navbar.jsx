@@ -23,7 +23,7 @@ function Navbar() {
           <img src={LOGO} alt="Logo" className="h-16 max-[480px]:h-10" />
         </Link>
 
-        <ul className={`links flex items-center gap-6 text-xl ${isLinksOpen ? 'active' : ''}`}>
+        <ul className={`links flex items-center gap-6 text-xl whitespace-nowrap ${isLinksOpen ? 'active' : ''}`}>
           <li><Link to="/" onClick={() => setIsLinksOpen(false)}>Home</Link></li>
           <li><Link to="/quiz" onClick={() => setIsLinksOpen(false)}>Quiz</Link></li>
           <li><Link to="/destination" onClick={() => setIsLinksOpen(false)}>Destinations</Link></li>
@@ -51,7 +51,7 @@ function Navbar() {
           {user ? (
             <>
               <span className="font-bold text-gray-700">{user.username}</span>
-              {personaName && <span className="hidden xl:inline-block whitespace-nowrap text-xs font-bold px-2 py-1 rounded-full bg-amber-100 text-amber-800" title="Your traveler type from the quiz">{personaName}</span>}
+              {personaName && <span className="hidden min-[1400px]:inline-block whitespace-nowrap text-xs font-bold px-2 py-1 rounded-full bg-amber-100 text-amber-800" title="Your traveler type from the quiz">{personaName}</span>}
               <button onClick={logout} className="font-bold p-2 bg-gray-300 rounded-lg transition-all hover:scale-105 hover:-translate-y-0.5 text-nowrap cursor-pointer">Log out</button>
             </>
           ) : (
