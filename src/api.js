@@ -72,7 +72,17 @@ export const api = {
     const [p, h, c] = await Promise.all([request('/places', { query: { limit: 1 } }), request('/hotels', { query: { limit: 1 } }), request('/plans/cities')])
     return { places: p.total, hotels: h.total, cities: c.cities.length }
   },
+  me: () => request('/users/me'),
   updateMe: patch => request('/users/me', { method: 'PATCH', body: patch }),
+  admin: {
+    stats: () => request('/admin/stats'),
+    createPlace: body => request('/admin/places', { method: 'POST', body }),
+    updatePlace: (id, body) => request(`/admin/places/${id}`, { method: 'PATCH', body }),
+    deletePlace: id => request(`/admin/places/${id}`, { method: 'DELETE' }),
+    createHotel: body => request('/admin/hotels', { method: 'POST', body }),
+    updateHotel: (id, body) => request(`/admin/hotels/${id}`, { method: 'PATCH', body }),
+    deleteHotel: id => request(`/admin/hotels/${id}`, { method: 'DELETE' }),
+  },
   planCities: async () => (await request('/plans/cities')).cities,
   generatePlan: body => request('/plans/generate', { method: 'POST', body }),
   savePlan: body => request('/plans', { method: 'POST', body }),

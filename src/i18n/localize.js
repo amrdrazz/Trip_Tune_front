@@ -18,16 +18,17 @@ export const areaName = (area, lang) => {
 
 export function localizePlace(place, lang) {
   if (!place || !isAr(lang)) return place
-  const ar = placesAr[place.title || place.name]
-  if (!ar) return place
+  // Arabic typed in the admin dashboard (titleAr/aboutAr) wins over the static file.
+  const ar = placesAr[place.title || place.name] || {}
   const field = (key) => ar[key] || (fieldAr[key] && fieldAr[key][place[key]]) || place[key]
+  const tagsArFromDb = Array.isArray(place.tagsAr) && place.tagsAr.length ? place.tagsAr : null
   return {
     ...place,
-    name: ar.title || place.name,
-    title: ar.title || place.title,
-    description: ar.about || place.description,
-    about: ar.about || place.about,
-    location: ar.location || place.location,
+    name: place.titleAr || ar.title || place.name,
+    title: place.titleAr || ar.title || place.title,
+    description: place.aboutAr || ar.about || place.description,
+    about: place.aboutAr || ar.about || place.about,
+    location: place.locationAr || ar.location || place.location,
     value: ar.value || place.value,
     tips: ar.tips || place.tips,
     bestTime: field('bestTime'),
@@ -36,21 +37,20 @@ export function localizePlace(place, lang) {
     kids: field('kids'),
     facilities: field('facilities'),
     warnings: field('warnings'),
-    tags: Array.isArray(place.tags) ? place.tags.map((tag) => tagName(tag, lang)) : place.tags
+    tags: tagsArFromDb || (Array.isArray(place.tags) ? place.tags.map((tag) => tagName(tag, lang)) : place.tags)
   }
 }
 
 export function localizeHotel(hotel, lang) {
   if (!hotel || !isAr(lang)) return hotel
-  const ar = hotelsAr[hotel.name]
-  if (!ar) return hotel
+  const ar = hotelsAr[hotel.name] || {}
   return {
     ...hotel,
-    name: ar.name,
-    description: ar.about,
-    about: ar.about,
-    location: ar.location,
-    facilities: Array.isArray(ar.facilities) ? ar.facilities.join('، ') : ar.facilities,
+    name: hotel.nameAr || ar.name || hotel.name,
+    description: hotel.aboutAr || ar.about || hotel.description,
+    about: hotel.aboutAr || ar.about || hotel.about,
+    location: hotel.locationAr || ar.location || hotel.location,
+    facilities: Array.isArray(ar.facilities) ? ar.facilities.join('، ') : hotel.facilities,
     price: priceAr[hotel.price] || hotel.price,
     priceText: priceAr[hotel.priceText] || hotel.priceText
   }

@@ -12,6 +12,7 @@ import ResetPassword from "./pages/ResetPassword"
 import Login from "./pages/Login"
 import Register from "./pages/Register"
 import AIPlan from "./pages/AIPlan"
+import Admin from "./pages/Admin"
 
 import { Routes, Route } from "react-router-dom"
 
@@ -32,6 +33,7 @@ function App() {
         <Route path="/register" element={<Register />} />
         <Route path="/forgot-password" element={<ForgotPassword />} />
         <Route path="/reset-password" element={<ResetPassword />} />
+        <Route path="/admin" element={<Admin />} />
 
         <Route path="/*" element={<NotFound />} />
       </Routes>

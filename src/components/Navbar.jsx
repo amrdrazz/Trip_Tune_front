@@ -38,7 +38,10 @@ function Navbar() {
               <li className="flex items-center gap-4 text-2xl w-[80%] justify-evenly">
                 <button onClick={() => { toggleLang(); setIsLinksOpen(false); }} className="lang-toggle font-bold p-2 bg-white border border-gray-400 rounded-lg text-nowrap cursor-pointer" title={t('nav.langTitle')}>{t('nav.lang')}</button>
                 {user ? (
+                  <>
+                  {user.role === 'admin' && <Link to="/admin" onClick={() => setIsLinksOpen(false)} className="font-bold p-2 bg-amber-100 text-amber-900 rounded-lg text-nowrap">{t('nav.admin')}</Link>}
                   <button onClick={() => { logout(); setIsLinksOpen(false); }} className="font-bold p-2 bg-gray-300 rounded-lg text-nowrap cursor-pointer">{t('nav.logout')} ({user.username})</button>
+                  </>
                 ) : (
                   <>
                     <Link to="/register" onClick={() => setIsLinksOpen(false)} className="register-button font-bold p-2 bg-gray-300 rounded-lg transition-all hover:scale-105 hover:-translate-y-0.5 text-nowrap">{t('nav.signup')}</Link>
@@ -54,6 +57,9 @@ function Navbar() {
           {user ? (
             <>
               <span className="font-bold text-gray-700">{user.username}</span>
+              {user.role === 'admin' && (
+                <Link to="/admin" className="admin-link font-bold p-2 bg-amber-100 text-amber-900 rounded-lg text-nowrap">{t('nav.admin')}</Link>
+              )}
               <button onClick={toggleLang} className="lang-toggle font-bold p-2 bg-white border border-gray-400 rounded-lg transition-all hover:scale-105 hover:-translate-y-0.5 text-nowrap cursor-pointer" title={t('nav.langTitle')}>{t('nav.lang')}</button>
               {persona && <span className="hidden min-[1400px]:inline-block whitespace-nowrap text-xs font-bold px-2 py-1 rounded-full bg-amber-100 text-amber-800" title="Your traveler type from the quiz">{personaName(persona, lang)}</span>}
               <button onClick={logout} className="font-bold p-2 bg-gray-300 rounded-lg transition-all hover:scale-105 hover:-translate-y-0.5 text-nowrap cursor-pointer">{t('nav.logout')}</button>
