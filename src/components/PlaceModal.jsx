@@ -6,6 +6,13 @@ import 'swiper/css'
 import 'swiper/css/navigation'
 import 'swiper/css/pagination'
 
+// Each place carries its own video link; YouTube links are turned into embed links.
+function embedUrl(video) {
+  if (!video) return ''
+  const id = video.match(/(?:youtu\.be\/|[?&]v=|embed\/|shorts\/)([A-Za-z0-9_-]{11})/)
+  return id ? `https://www.youtube.com/embed/${id[1]}` : video
+}
+
 function PlaceModal({ place, isOpen, setIsOpen }) {
   if (!isOpen) return null
 
@@ -26,17 +33,19 @@ function PlaceModal({ place, isOpen, setIsOpen }) {
         >
           &times;
         </button>
-        <div className="place-video">
-          <iframe
-            className="rounded-lg mt-4 w-full aspect-video"
-            src="https://www.youtube.com/embed/TMkoX1kfyDs"
-            title="The Evolution of Ancient Egypt's Pyramids | Lost Treasures of Egypt"
-            frameBorder="0"
-            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-            referrerPolicy="strict-origin-when-cross-origin"
-            allowFullScreen
-          ></iframe>
-        </div>
+        {embedUrl(place.video) && (
+          <div className="place-video">
+            <iframe
+              className="rounded-lg mt-4 w-full aspect-video"
+              src={embedUrl(place.video)}
+              title={`${place.name} video`}
+              frameBorder="0"
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+              referrerPolicy="strict-origin-when-cross-origin"
+              allowFullScreen
+            ></iframe>
+          </div>
+        )}
 
         {place.images?.length > 0 && (
           <div className="place-img mt-4">
