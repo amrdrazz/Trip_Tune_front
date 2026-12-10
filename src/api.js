@@ -74,4 +74,6 @@ export const api = {
   planCities: async () => (await request('/plans/cities')).cities,
   generatePlan: body => request('/plans/generate', { method: 'POST', body }),
   savePlan: body => request('/plans', { method: 'POST', body }),
+  previewPlan: body => request('/plans/preview', { method: 'POST', body }),
+  updatePlan: (id, body) => request(`/plans/${id}`, { method: 'PATCH', body }),
 }

@@ -40,6 +40,13 @@ function AIPlan() {
   const [loading, setLoading] = useState(false)
   const [regenerating, setRegenerating] = useState(false)
   const [seed, setSeed] = useState(null)
+  // Editing the plan by hand: swap a stop, remove it, or add one.
+  const [editing, setEditing] = useState(false)
+  const [draft, setDraft] = useState(null)
+  const [dirty, setDirty] = useState(false)
+  const [previewing, setPreviewing] = useState(false)
+  const [swapPlaces, setSwapPlaces] = useState([])
+  const [addForm, setAddForm] = useState({})
   const [error, setError] = useState('')
   const [saveMsg, setSaveMsg] = useState('')
 
@@ -97,6 +104,97 @@ function AIPlan() {
       setError(err.message)
     } finally {
       setRegenerating(false)
+    }
+  }
+
+  // The same payload shape the preview, the save and the update all take.
+  const planPayload = (days) => ({
+    city: plan.city,
+    days: days.length,
+    budget: plan.budget,
+    interests: plan.interests || [],
+    hotelId: plan.hotel?.id || null,
+    itinerary: days.map(d => ({ slots: d.slots.map(s => ({ slot: s.slot, placeId: s.place.id })) }))
+  })
+
+  const startEdit = async () => {
+    setError('')
+    setSaveMsg('')
+    setDraft(plan.itinerary.map(d => ({ slots: d.slots.map(s => ({ slot: s.slot, place: { ...s.place } })) })))
+    setAddForm({})
+    setDirty(false)
+    setEditing(true)
+    if (!swapPlaces.length) {
+      try {
+        const all = await api.places({})
+        const inCity = all.filter(p => p.city === plan.city)
+        setSwapPlaces(inCity.length > 1 ? inCity : all)
+      } catch (err) {
+        setError(err.message)
+      }
+    }
+  }
+
+  const cancelEdit = () => {
+    setEditing(false)
+    setDraft(null)
+    setDirty(false)
+    setError('')
+    setSaveMsg('')
+    handleRegenerate()
+  }
+
+  // Every change goes through the server so the cost and the areas stay exact.
+  const applyDraft = async (next) => {
+    setDraft(next)
+    setDirty(true)
+    setError('')
+    setPreviewing(true)
+    try {
+      const { plan: fresh } = await api.previewPlan(planPayload(next))
+      setPlan(fresh)
+    } catch (err) {
+      setError(err.message)
+    } finally {
+      setPreviewing(false)
+    }
+  }
+
+  const usedIds = new Set((draft || []).flatMap(d => d.slots.map(s => s.place.id)))
+  const optionsFor = (currentId) => swapPlaces.filter(p => p.id === currentId || !usedIds.has(p.id))
+  const freeSlots = (day) => ['morning', 'afternoon', 'evening'].filter(sl => !day.slots.some(s => s.slot === sl))
+
+  const swapStop = (dayIdx, slotIdx, placeId) => {
+    const place = swapPlaces.find(p => p.id === placeId)
+    if (!place) return
+    applyDraft(draft.map((d, di) => di !== dayIdx ? d : { slots: d.slots.map((s, si) => si !== slotIdx ? s : { slot: s.slot, place: { ...place } }) }))
+  }
+
+  const removeStop = (dayIdx, slotIdx) => {
+    applyDraft(draft.map((d, di) => di !== dayIdx ? d : { slots: d.slots.filter((_, si) => si !== slotIdx) }))
+  }
+
+  const addStop = (dayIdx) => {
+    const form = addForm[dayIdx] || {}
+    const place = swapPlaces.find(p => p.id === form.placeId)
+    const slot = form.slot || freeSlots(draft[dayIdx])[0]
+    if (!place || !slot) return
+    applyDraft(draft.map((d, di) => di !== dayIdx ? d : { slots: [...d.slots, { slot, place: { ...place } }] }))
+    setAddForm(prev => ({ ...prev, [dayIdx]: { slot: '', placeId: '' } }))
+  }
+
+  const saveChanges = async () => {
+    setSaveMsg('')
+    setError('')
+    try {
+      const payload = planPayload(draft)
+      const { plan: saved } = plan._id ? await api.updatePlan(plan._id, payload) : await api.savePlan(payload)
+      setPlan(saved)
+      setDraft(saved.itinerary.map(d => ({ slots: d.slots.map(s => ({ slot: s.slot, place: { ...s.place } })) })))
+      setDirty(false)
+      setSaveMsg('Your changes are saved to your account.')
+    } catch (err) {
+      setSaveMsg(err.message)
     }
   }
 
@@ -192,12 +290,24 @@ function AIPlan() {
             ))}
           </div>
           <div className="flex flex-wrap justify-center gap-3 mt-5">
-            <button onClick={handleRegenerate} disabled={regenerating} className="btn-secondary">
-              {regenerating ? 'Building a new plan...' : '🔄 Regenerate'}
-            </button>
-            <button onClick={() => setPlan(null)} className="btn-primary">
-              ✏️ Edit form
-            </button>
+            {editing ? (
+              <>
+                <button onClick={saveChanges} disabled={!dirty || previewing || !getToken()} className="btn-primary">
+                  💾 Save changes
+                </button>
+                <button onClick={cancelEdit} className="btn-secondary">Cancel edits</button>
+              </>
+            ) : (
+              <>
+                <button onClick={handleRegenerate} disabled={regenerating} className="btn-secondary">
+                  {regenerating ? 'Building a new plan...' : '🔄 Regenerate'}
+                </button>
+                <button onClick={startEdit} className="btn-secondary">🛠️ Edit plan</button>
+                <button onClick={() => setPlan(null)} className="btn-primary">
+                  ✏️ Edit form
+                </button>
+              </>
+            )}
           </div>
         </div>
       </div>
@@ -205,6 +315,11 @@ function AIPlan() {
       <div className="w-[90%] max-w-4xl m-auto">
         <p className="text-gray-500 text-sm text-center mt-3">{plan.cost.note}</p>
         {error && <p className="text-red-600 text-center">{error}</p>}
+        {(editing || saveMsg) && (
+          <p className="text-center text-amber-700 font-bold">
+            {previewing ? 'Updating the plan...' : saveMsg || (dirty ? 'Unsaved changes' : 'Edit mode: swap, remove or add a stop, then save.')}
+          </p>
+        )}
 
         {plan.hotel && (
           <div className="bg-white rounded-xl shadow-lg overflow-hidden mt-6 md:flex">
@@ -223,7 +338,7 @@ function AIPlan() {
           <p className="bg-amber-100 border border-amber-300 rounded-lg p-3 mt-6 text-gray-800">There are no hotels listed for {plan.city} yet, so this plan has no hotel and the cost covers food, transport and tickets only.</p>
         )}
 
-        {plan.itinerary.map((d) => (
+        {plan.itinerary.map((d, dayIdx) => (
           <section key={d.day} className="bg-white rounded-xl shadow-lg overflow-hidden mt-8">
             <div className="relative h-44 md:h-56">
               <Photo src={d.slots[0]?.place.image} alt={`Day ${d.day}`} className="absolute inset-0 w-full h-full" />
@@ -239,7 +354,29 @@ function AIPlan() {
                 <div key={i} className="flex gap-3">
                   <div className="text-2xl">{slotInfo[s.slot].icon}</div>
                   <div className="flex-1">
-                    <h3 className="font-bold">{slotInfo[s.slot].label}: {s.place.title}</h3>
+                    {editing ? (
+                      <div className="flex flex-wrap items-center gap-2 mb-2">
+                        <span className="font-bold">{slotInfo[s.slot].label}:</span>
+                        <select
+                          aria-label={`${slotInfo[s.slot].label} stop`}
+                          value={s.place.id}
+                          onChange={e => swapStop(dayIdx, i, e.target.value)}
+                          className="border border-gray-400 rounded-lg p-2 flex-1 min-w-52"
+                        >
+                          <option value={s.place.id}>{s.place.title}</option>
+                          {optionsFor(s.place.id).map(p => <option key={p.id} value={p.id}>{p.name}</option>)}
+                        </select>
+                        <button
+                          onClick={() => removeStop(dayIdx, i)}
+                          disabled={d.slots.length === 1}
+                          className="btn-secondary"
+                        >
+                          Remove
+                        </button>
+                      </div>
+                    ) : (
+                      <h3 className="font-bold">{slotInfo[s.slot].label}: {s.place.title}</h3>
+                    )}
                     <p className="text-gray-700 mb-2">{s.place.about}</p>
                     <div className="relative h-32 w-full md:w-64 rounded-lg overflow-hidden shadow">
                       <Photo src={s.place.image} alt={s.place.title} className="absolute inset-0 w-full h-full" />
@@ -247,16 +384,46 @@ function AIPlan() {
                   </div>
                 </div>
               ))}
+
+              {editing && freeSlots(d).length > 0 && (
+                <div className="flex flex-wrap items-center gap-2 border-t border-gray-200 pt-4">
+                  <span className="font-bold text-gray-700">Add a stop:</span>
+                  <select
+                    aria-label="Slot for the new stop"
+                    value={addForm[dayIdx]?.slot || freeSlots(d)[0]}
+                    onChange={e => setAddForm(prev => ({ ...prev, [dayIdx]: { ...prev[dayIdx], slot: e.target.value } }))}
+                    className="border border-gray-400 rounded-lg p-2"
+                  >
+                    {freeSlots(d).map(sl => <option key={sl} value={sl}>{slotInfo[sl].label}</option>)}
+                  </select>
+                  <select
+                    aria-label="Place for the new stop"
+                    value={addForm[dayIdx]?.placeId || ''}
+                    onChange={e => setAddForm(prev => ({ ...prev, [dayIdx]: { ...prev[dayIdx], placeId: e.target.value } }))}
+                    className="border border-gray-400 rounded-lg p-2 flex-1 min-w-52"
+                  >
+                    <option value="">Pick a place</option>
+                    {swapPlaces.filter(p => !usedIds.has(p.id)).map(p => <option key={p.id} value={p.id}>{p.name}</option>)}
+                  </select>
+                  <button onClick={() => addStop(dayIdx)} disabled={!addForm[dayIdx]?.placeId} className="btn-secondary">Add</button>
+                </div>
+              )}
             </div>
           </section>
         ))}
 
         <div className="text-center mt-8">
-          <button onClick={() => setPlan(null)} className="btn-primary text-lg">✏️ Edit form</button>
-          {getToken() ? (
-            <button onClick={handleSave} className="btn-secondary ml-3 text-lg">Save plan</button>
+          {editing ? (
+            <p className="text-gray-600">Use Save changes at the top of the page when the plan looks right.</p>
           ) : (
-            <p className="text-gray-500 text-sm mt-3">Log in to save this plan.</p>
+            <>
+              <button onClick={() => setPlan(null)} className="btn-primary text-lg">✏️ Edit form</button>
+              {getToken() ? (
+                <button onClick={handleSave} className="btn-secondary ml-3 text-lg">Save plan</button>
+              ) : (
+                <p className="text-gray-500 text-sm mt-3">Log in to save this plan.</p>
+              )}
+            </>
           )}
           {saveMsg && <p className="mt-2 text-gray-700">{saveMsg}</p>}
         </div>
