@@ -1,4 +1,4 @@
-import { useLang } from '../i18n.jsx'
+import { useLang } from '../i18n/useLang.js'
 
 const options = [
     { en: "Strongly Agree", ar: "موافق جدًا", value: 5 }, 

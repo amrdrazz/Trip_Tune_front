@@ -6,7 +6,7 @@ import { Link } from 'react-router-dom'
 import personas, { personaName, personaText } from '../assets/data/personas'
 import usePageTitle from '../hooks/usePageTitle'
 import { api, getToken, saveUser, setPendingPersona } from '../api'
-import { useLang } from '../i18n.jsx'
+import { useLang } from '../i18n/useLang.js'
 
 const QUESTIONS_PER_PAGE = 7
 

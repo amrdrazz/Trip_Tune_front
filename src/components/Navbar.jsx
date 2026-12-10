@@ -3,7 +3,7 @@ import LOGO from '../assets/logo2.jpg'
 import { Link } from 'react-router-dom'
 import { getUser, logout } from '../api'
 import personas, { personaName } from '../assets/data/personas'
-import { useLang } from '../i18n.jsx'
+import { useLang } from '../i18n/useLang.js'
 
 function Navbar() {
 

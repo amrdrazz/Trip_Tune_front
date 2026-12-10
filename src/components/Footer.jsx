@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import { useLang } from '../i18n.jsx'
+import { useLang } from '../i18n/useLang.js'
 
 function Footer() {
   const { t } = useLang()
