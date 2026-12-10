@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react'
 import { useSearchParams, Link } from 'react-router-dom';
 import personas from '../assets/data/personas';
 
-import { api } from '../api';
+import { api, getUser } from '../api';
 
 import PlaceCard from '../components/PlaceCard';
 import PlaceModal from '../components/PlaceModal';
@@ -24,7 +24,14 @@ function Destination() {
     D: 'creative'
   }
 
-  const personaKey = vibes[searchParams.get('persona')] ? searchParams.get('persona') : null;
+  const [user] = useState(getUser());
+  // ?persona=A..D from a quiz result, ?persona=none to show everything,
+  // otherwise fall back to the type saved on the account.
+  const urlPersona = searchParams.get('persona');
+  const accountPersona = Object.keys(vibes).find(key => vibes[key] === user?.personality) || null;
+  const personaKey = urlPersona === 'none'
+    ? null
+    : (vibes[urlPersona] ? urlPersona : accountPersona);
   const persona = personaKey ? vibes[personaKey] : undefined;
 
   const [destinations, setDestinations] = useState([]);
@@ -54,9 +61,11 @@ function Destination() {
 
       {personaKey && (
         <div className='w-[90%] m-auto mb-6 bg-amber-100 border border-amber-300 rounded-lg p-4 text-center'>
-          <p className='font-bold'>Places for the {personas[personaKey].name} traveler (from your quiz result)</p>
+          <p className='font-bold'>
+            Places for the {personas[personaKey].name} traveler {urlPersona === personaKey ? '(from your quiz result)' : '(saved on your account)'}
+          </p>
           <p className='text-gray-700 text-sm mb-2'>{personas[personaKey].text}</p>
-          <Link to='/destination' className='underline text-blue-700'>Show all places</Link>
+          <Link to='/destination?persona=none' className='underline text-blue-700'>Show all places</Link>
           <span className='mx-2'>|</span>
           <Link to='/quiz' className='underline text-blue-700'>Retake quiz</Link>
         </div>

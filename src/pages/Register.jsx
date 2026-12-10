@@ -2,7 +2,8 @@ import { useState } from 'react'
 import { useNavigate, Link } from 'react-router-dom'
 import PasswordInput from '../components/PasswordInput'
 import usePageTitle from '../hooks/usePageTitle'
-import { api, saveSession } from '../api'
+import { api, saveSession, getPendingPersona, clearPendingPersona } from '../api'
+import personas from '../assets/data/personas'
 
 function Register() {
   usePageTitle('Sign up')
@@ -13,6 +14,9 @@ function Register() {
   const [error, setError] = useState('')
   const [info, setInfo] = useState('')
   const [loading, setLoading] = useState(false)
+  // A quiz result taken as a guest, saved to the new account.
+  const [pendingPersona] = useState(getPendingPersona())
+  const pendingName = Object.values(personas).find(p => p.vibe === pendingPersona)?.name
 
   const update = (key) => (e) => setForm({ ...form, [key]: e.target.value })
 
@@ -32,7 +36,7 @@ function Register() {
   const handleRegister = (e) => {
     e.preventDefault()
     run(async () => {
-      await api.register(form)
+      await api.register({ ...form, ...(pendingPersona ? { personality: pendingPersona } : {}) })
       setStep('code')
       setInfo('We sent a 6 digit code to your email. It expires in 10 minutes.')
     })
@@ -43,7 +47,8 @@ function Register() {
     run(async () => {
       const { token, user } = await api.verify({ email: form.email, code })
       saveSession(token, user)
-      navigate('/')
+      clearPendingPersona()
+      navigate(pendingPersona ? `/destination?persona=${pendingPersona}` : '/')
     })
   }
 
@@ -78,6 +83,11 @@ function Register() {
     <div className={box}>
       <form onSubmit={handleRegister} className='bg-white p-8 rounded-lg shadow-lg w-150 max-[764px]:w-[90%]'>
         <h2 className='text-2xl font-bold mb-4'>Sign up</h2>
+        {pendingName && (
+          <p className='mb-4 rounded-lg border border-amber-300 bg-amber-50 p-3 text-gray-700'>
+            We will save your <strong>{pendingName}</strong> traveler result from the quiz to this account.
+          </p>
+        )}
         <div className='mb-4'>
           <label htmlFor="username" className='block text-gray-700 font-medium mb-2'>Username</label>
           <input type="text" id="username" value={form.username} onChange={update('username')} required minLength={3} className='w-full border border-gray-300 rounded-lg py-2 px-4 focus:outline-none focus:ring-2 focus:ring-amber-400' />

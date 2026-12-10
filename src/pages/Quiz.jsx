@@ -5,6 +5,7 @@ import Quistion from '../components/Question.jsx'
 import { Link } from 'react-router-dom'
 import personas from '../assets/data/personas'
 import usePageTitle from '../hooks/usePageTitle'
+import { api, getToken, saveUser, setPendingPersona } from '../api'
 
 const QUESTIONS_PER_PAGE = 7
 
@@ -15,6 +16,7 @@ function Quiz() {
   const [answers, setAnswers] = useState({});
   const [error, setError] = useState('');
   const [result, setResult] = useState(null);
+  const [saveState, setSaveState] = useState(''); // saving | saved | error
 
   const totalQuestions = hermanQuestions.length;
   const totalPages = Math.ceil(
@@ -54,10 +56,30 @@ function Quiz() {
     if (currentPage < totalPages - 1) {
       setCurrentPage((prev) => prev + 1)
     } else {
-      setResult(calculateResults());
+      const outcome = calculateResults();
+      setResult(outcome);
+      keepResult(outcome);
     }
 
     window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  // Signed in: save the result to the account. Guest: keep it until they sign up.
+  const keepResult = async (outcome) => {
+    const vibe = personas[outcome.dominantTypes[0]]?.vibe
+    if (!vibe) return
+    if (!getToken()) {
+      setPendingPersona(vibe)
+      return
+    }
+    setSaveState('saving')
+    try {
+      const { user } = await api.updateMe({ personality: vibe })
+      saveUser(user)
+      setSaveState('saved')
+    } catch {
+      setSaveState('error')
+    }
   }
 
   const handlePrevious = () => {
@@ -131,6 +153,25 @@ function Quiz() {
               </div>
             ))}
           </div>
+
+          {getToken() ? (
+            <p className="mb-4 text-gray-700">
+              {saveState === 'saving' && 'Saving your result to your account...'}
+              {saveState === 'saved' && 'Saved to your account, so your places and plans match it from now on.'}
+              {saveState === 'error' && 'We could not save your result this time. It still works for this visit.'}
+            </p>
+          ) : (
+            <div className="mb-4 rounded-lg border border-amber-300 bg-amber-50 p-4">
+              <p className="font-bold mb-1">Keep your result</p>
+              <p className="text-gray-700 mb-3">
+                Sign up and we save your {personas[dominantTypes[0]].name} traveler type to your account, so your places and plans match it next time.
+              </p>
+              <div className="flex flex-wrap gap-3">
+                <Link to="/register" className="btn-primary">Sign up</Link>
+                <Link to="/login" className="btn-secondary">Log in</Link>
+              </div>
+            </div>
+          )}
 
           <div className="flex flex-wrap gap-3">
             {dominantTypes.map(t => (

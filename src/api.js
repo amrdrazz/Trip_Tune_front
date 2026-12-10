@@ -15,6 +15,17 @@ export const logout = () => {
   localStorage.removeItem('tt_user')
   window.dispatchEvent(new Event('tt-auth'))
 }
+// Update the cached user after the server returns a fresh copy.
+export const saveUser = (user) => {
+  localStorage.setItem('tt_user', JSON.stringify(user))
+  window.dispatchEvent(new Event('tt-auth'))
+}
+
+// Quiz result of a guest, kept until they sign up or log in.
+const PENDING_PERSONA_KEY = 'tt_pending_persona'
+export const getPendingPersona = () => localStorage.getItem(PENDING_PERSONA_KEY) || ''
+export const setPendingPersona = (vibe) => localStorage.setItem(PENDING_PERSONA_KEY, vibe)
+export const clearPendingPersona = () => localStorage.removeItem(PENDING_PERSONA_KEY)
 
 async function request(path, { method = 'GET', body, query } = {}) {
   const qs = query
@@ -59,6 +70,7 @@ export const api = {
     const [p, h, c] = await Promise.all([request('/places', { query: { limit: 1 } }), request('/hotels', { query: { limit: 1 } }), request('/plans/cities')])
     return { places: p.total, hotels: h.total, cities: c.cities.length }
   },
+  updateMe: patch => request('/users/me', { method: 'PATCH', body: patch }),
   planCities: async () => (await request('/plans/cities')).cities,
   generatePlan: body => request('/plans/generate', { method: 'POST', body }),
   savePlan: body => request('/plans', { method: 'POST', body }),
