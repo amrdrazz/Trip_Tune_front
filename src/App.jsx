@@ -7,6 +7,8 @@ import Quiz from "./pages/Quiz"
 import Destination from "./pages/Destination"
 import Hotels from "./pages/Hotels"
 import Contact from "./pages/Contact"
+import ForgotPassword from "./pages/ForgotPassword"
+import ResetPassword from "./pages/ResetPassword"
 import Login from "./pages/Login"
 import Register from "./pages/Register"
 import AIPlan from "./pages/AIPlan"
@@ -28,6 +30,8 @@ function App() {
         <Route path="/contact" element={<Contact />} />
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Register />} />
+        <Route path="/forgot-password" element={<ForgotPassword />} />
+        <Route path="/reset-password" element={<ResetPassword />} />
 
         <Route path="/*" element={<NotFound />} />
       </Routes>

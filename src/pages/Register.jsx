@@ -5,6 +5,7 @@ import usePageTitle from '../hooks/usePageTitle'
 import { api, saveSession, getPendingPersona, clearPendingPersona } from '../api'
 import personas, { personaName } from '../assets/data/personas'
 import { useLang } from '../i18n/useLang.js'
+import { errorText } from '../i18n/errors.js'
 
 function Register() {
   const { lang, t } = useLang()
@@ -15,6 +16,7 @@ function Register() {
   const [code, setCode] = useState('')
   const [error, setError] = useState('')
   const [info, setInfo] = useState('')
+  const [note, setNote] = useState('')
   const [loading, setLoading] = useState(false)
   // A quiz result taken as a guest, saved to the new account.
   const [pendingPersona] = useState(getPendingPersona())
@@ -30,7 +32,7 @@ function Register() {
     try {
       await fn()
     } catch (err) {
-      setError(err.message)
+      setError(errorText(err, lang))
     } finally {
       setLoading(false)
     }
@@ -39,9 +41,10 @@ function Register() {
   const handleRegister = (e) => {
     e.preventDefault()
     run(async () => {
-      await api.register({ ...form, ...(pendingPersona ? { personality: pendingPersona } : {}) })
+      const res = await api.register({ ...form, ...(pendingPersona ? { personality: pendingPersona } : {}) })
       setStep('code')
       setInfo(t('register.sentInfo'))
+      setNote(res.code ? t('register.debugCode', { code: res.code }) : res.emailSent === false ? t('register.mailFailed') : '')
     })
   }
 
@@ -56,8 +59,9 @@ function Register() {
   }
 
   const resend = () => run(async () => {
-    await api.resendCode({ email: form.email })
+    const res = await api.resendCode({ email: form.email })
     setInfo(t('register.resentInfo'))
+    setNote(res.code ? t('register.debugCode', { code: res.code }) : res.emailSent === false ? t('register.mailFailed') : '')
   })
 
   const box = 'register bg-gray-50 flex items-center justify-center h-[calc(100vh-81px)] max-[1090px]:h-[calc(100vh-125px)]'
@@ -68,6 +72,7 @@ function Register() {
         <form onSubmit={handleVerify} className='bg-white p-8 rounded-lg shadow-lg w-150 max-[764px]:w-[90%]'>
           <h2 className='text-2xl font-bold mb-4'>{t('register.verifyTitle')}</h2>
           {info && <p className='text-gray-700 mb-3'>{info}</p>}
+          {note && <p className='mb-3 rounded-lg border border-amber-300 bg-amber-50 p-3 text-gray-700'>{note}</p>}
           <div className='mb-4'>
             <label htmlFor="code" className='block text-gray-700 font-medium mb-2'>{t('register.code')}</label>
             <input type="text" id="code" inputMode="numeric" maxLength={6} value={code} onChange={(e) => setCode(e.target.value)} required className='w-full border border-gray-300 rounded-lg py-2 px-4 focus:outline-none focus:ring-2 focus:ring-amber-400' />

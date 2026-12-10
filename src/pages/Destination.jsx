@@ -8,7 +8,8 @@ import PlaceCard from '../components/PlaceCard';
 import PlaceModal from '../components/PlaceModal';
 import { CardSkeletonGrid } from '../components/CardSkeleton';
 import usePageTitle from '../hooks/usePageTitle';
-import { useLang } from '../i18n/useLang.js';
+import { useLang } from '../i18n/useLang.js'
+import { errorText } from '../i18n/errors.js';
 import { localizePlace } from '../i18n/localize.js';
 import { personaName, personaText } from '../assets/data/personas';
 
@@ -47,9 +48,9 @@ function Destination() {
   useEffect(() => {
     api.places({ vibe: persona })
       .then(list => { setDestinations(list); setError(''); })
-      .catch(e => setError(e.message))
+      .catch(e => setError(errorText(e, lang)))
       .finally(() => setLoading(false));
-  }, [persona]);
+  }, [persona, lang]);
 
   // Search runs here so a query matches the Arabic name and city too, not only the English text.
   const term = query.trim().toLowerCase();
