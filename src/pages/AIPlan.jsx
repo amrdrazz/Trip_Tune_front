@@ -38,6 +38,8 @@ function AIPlan() {
   const [interests, setInterests] = useState([])
   const [plan, setPlan] = useState(null)
   const [loading, setLoading] = useState(false)
+  const [regenerating, setRegenerating] = useState(false)
+  const [seed, setSeed] = useState(null)
   const [error, setError] = useState('')
   const [saveMsg, setSaveMsg] = useState('')
 
@@ -52,11 +54,15 @@ function AIPlan() {
     setInterests(prev => prev.includes(value) ? prev.filter(v => v !== value) : [...prev, value])
   }
 
-  const body = () => ({
+  // A new seed each time is what makes every generation a different plan.
+  const newSeed = () => Math.floor(Math.random() * 2147483647)
+
+  const body = (s = seed) => ({
     city,
     days,
     budget,
-    interests: interestOptions.filter(o => interests.includes(o.value)).flatMap(o => o.tags)
+    interests: interestOptions.filter(o => interests.includes(o.value)).flatMap(o => o.tags),
+    ...(s == null ? {} : { seed: s })
   })
 
   const handleSubmit = async (e) => {
@@ -64,9 +70,11 @@ function AIPlan() {
     setError('')
     setSaveMsg('')
     setLoading(true)
+    const s = newSeed()
     try {
-      const { plan } = await api.generatePlan(body())
+      const { plan } = await api.generatePlan(body(s))
       setPlan(plan)
+      setSeed(s)
       window.scrollTo({ top: 0 })
     } catch (err) {
       setError(err.message)
@@ -75,10 +83,27 @@ function AIPlan() {
     }
   }
 
+  const handleRegenerate = async () => {
+    setError('')
+    setSaveMsg('')
+    setRegenerating(true)
+    const s = newSeed()
+    try {
+      const { plan } = await api.generatePlan(body(s))
+      setPlan(plan)
+      setSeed(s)
+      window.scrollTo({ top: 0 })
+    } catch (err) {
+      setError(err.message)
+    } finally {
+      setRegenerating(false)
+    }
+  }
+
   const handleSave = async () => {
     setSaveMsg('')
     try {
-      await api.savePlan(body())
+      await api.savePlan(body(seed))
       setSaveMsg('Plan saved to your account.')
     } catch (err) {
       setSaveMsg(err.message)
@@ -166,14 +191,20 @@ function AIPlan() {
               <span key={i} className="bg-amber-400 text-black rounded-full px-3 py-1">{interestOptions.find(o => o.value === i)?.label}</span>
             ))}
           </div>
-          <button onClick={() => setPlan(null)} className="btn-primary mt-5">
-            ✏️ Edit form
-          </button>
+          <div className="flex flex-wrap justify-center gap-3 mt-5">
+            <button onClick={handleRegenerate} disabled={regenerating} className="btn-secondary">
+              {regenerating ? 'Building a new plan...' : '🔄 Regenerate'}
+            </button>
+            <button onClick={() => setPlan(null)} className="btn-primary">
+              ✏️ Edit form
+            </button>
+          </div>
         </div>
       </div>
 
       <div className="w-[90%] max-w-4xl m-auto">
         <p className="text-gray-500 text-sm text-center mt-3">{plan.cost.note}</p>
+        {error && <p className="text-red-600 text-center">{error}</p>}
 
         {plan.hotel && (
           <div className="bg-white rounded-xl shadow-lg overflow-hidden mt-6 md:flex">
