@@ -1,7 +1,9 @@
 import SafeImage from './SafeImage'
 import { formatRating } from './Rating'
+import { useLang } from '../i18n/useLang.js'
 
 function HotelModal({ hotel, isOpen, setIsOpen }) {
+    const { t } = useLang()
   return (
     isOpen && (
     <div onClick={() => setIsOpen(false)} className="hotel-modal fixed top-0 left-0 w-full h-full flex justify-center z-50">
@@ -19,27 +21,27 @@ function HotelModal({ hotel, isOpen, setIsOpen }) {
             </div>
 
             <div className="hotel-details mt-4">
-                <p className="text-gray-700 mb-2">{hotel.description}</p>
-                <p className="text-gray-700 mb-2"><strong>Location:</strong> {hotel.location}</p>
+                <p className="text-gray-700 mb-2" dir="ltr">{hotel.description}</p>
+                <p className="text-gray-700 mb-2"><strong>{t('modal.location')}</strong> <span dir="ltr">{hotel.location}</span></p>
             </div>
 
             <div className="grid grid-cols-2 gap-4 mt-4">
                 <div className="hotel-rating mb-2 p-2 rounded-lg shadow-lg">
-                    <p className="text-gray-700"><strong>Rating:</strong> {formatRating(hotel.rating)}</p>
+                    <p className="text-gray-700"><strong>{t('modal.rating')}</strong> {formatRating(hotel.rating)}</p>
                 </div>
 
                 <div className="hotel-facilities mb-2 p-2 rounded-lg shadow-lg">
-                    <p className="text-gray-700"><strong>Facilities:</strong> {hotel.facilities}</p>
+                    <p className="text-gray-700"><strong>{t('modal.facilities')}</strong> <span dir="ltr">{hotel.facilities}</span></p>
                 </div>
 
                 <div className="hotel-price mb-2 p-2 rounded-lg shadow-lg">
-                    <p className="text-gray-700"><strong>Price:</strong> {hotel.price}</p>
+                    <p className="text-gray-700"><strong>{t('modal.price')}</strong> <span dir="ltr">{hotel.price}</span></p>
                 </div>
             </div>
 
             <div className="map-link w-auto p-auto mt-4 flex justify-center">
                 <a href={hotel.mapLink} target="_blank" rel="noopener noreferrer" className="btn-primary text-center">
-                    View on Map
+                    {t('modal.map')}
                 </a>
             </div>
         </div>

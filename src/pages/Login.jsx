@@ -3,9 +3,11 @@ import { useNavigate, Link } from 'react-router-dom'
 import PasswordInput from '../components/PasswordInput'
 import usePageTitle from '../hooks/usePageTitle'
 import { api, saveSession, saveUser, getPendingPersona, clearPendingPersona } from '../api'
+import { useLang } from '../i18n/useLang.js'
 
 function Login() {
-  usePageTitle('Log in')
+  const { t } = useLang()
+  usePageTitle(t('login.title'))
   const navigate = useNavigate()
   const [identifier, setIdentifier] = useState('')
   const [password, setPassword] = useState('')
@@ -41,18 +43,18 @@ function Login() {
   return (
     <div className='login bg-gray-50 flex items-center justify-center h-[calc(100vh-81px)] max-[1090px]:h-[calc(100vh-125px)]'>
       <form onSubmit={handleSubmit} className='bg-white p-8 rounded-lg shadow-lg w-150 max-[764px]:w-[90%]'>
-        <h2 className='text-2xl font-bold mb-4'>Log in</h2>
+        <h2 className='text-2xl font-bold mb-4'>{t('login.title')}</h2>
         <div className='mb-4'>
-          <label htmlFor="identifier" className='block text-gray-700 font-medium mb-2'>Email or username</label>
+          <label htmlFor="identifier" className='block text-gray-700 font-medium mb-2'>{t('login.identifier')}</label>
           <input type="text" id="identifier" value={identifier} onChange={(e) => setIdentifier(e.target.value)} required className='w-full border border-gray-300 rounded-lg py-2 px-4 focus:outline-none focus:ring-2 focus:ring-amber-400' />
         </div>
         <div className='mb-4'>
-          <label htmlFor="password" className='block text-gray-700 font-medium mb-2'>Password</label>
+          <label htmlFor="password" className='block text-gray-700 font-medium mb-2'>{t('login.password')}</label>
           <PasswordInput id="password" value={password} onChange={(e) => setPassword(e.target.value)} />
         </div>
         {error && <p className='text-red-600 mb-3'>{error}</p>}
-        <button type="submit" disabled={loading} className='btn-primary'>{loading ? 'Logging in...' : 'Log in'}</button>
-        <p className='mt-4 text-gray-600'>No account yet? <Link to='/register' className='font-bold underline'>Sign up</Link></p>
+        <button type="submit" disabled={loading} className='btn-primary'>{loading ? t('login.loading') : t('login.title')}</button>
+        <p className='mt-4 text-gray-600'>{t('login.noAccount')} <Link to='/register' className='font-bold underline'>{t('nav.signup')}</Link></p>
       </form>
     </div>
   )

@@ -3,21 +3,22 @@ import Skeleton from 'react-loading-skeleton'
 import 'react-loading-skeleton/dist/skeleton.css'
 import { api, getToken } from '../api'
 import usePageTitle from '../hooks/usePageTitle'
+import { useLang } from '../i18n/useLang.js'
 
 // Each interest chip sends a few tags that exist in the places data.
 const interestOptions = [
-  { value: 'history', label: 'History', tags: ['History', 'Ancient Egypt'] },
-  { value: 'culture', label: 'Culture', tags: ['Culture', 'Art'] },
-  { value: 'leisure', label: 'Relaxing', tags: ['Beach', 'Relaxation', 'Resort'] },
-  { value: 'adventure', label: 'Adventure', tags: ['Desert', 'Hiking', 'Diving'] }
+  { value: 'history', labelKey: 'plan.interest.history', tags: ['History', 'Ancient Egypt'] },
+  { value: 'culture', labelKey: 'plan.interest.culture', tags: ['Culture', 'Art'] },
+  { value: 'leisure', labelKey: 'plan.interest.leisure', tags: ['Beach', 'Relaxation', 'Resort'] },
+  { value: 'adventure', labelKey: 'plan.interest.adventure', tags: ['Desert', 'Hiking', 'Diving'] }
 ]
 
-const budgetLabels = { low: 'Low', medium: 'Medium', high: 'High' }
+const budgetLabels = { low: 'plan.budgetLow', medium: 'plan.budgetMedium', high: 'plan.budgetHigh' }
 
 const slotInfo = {
-  morning: { label: 'Morning', icon: '🌅' },
-  afternoon: { label: 'Afternoon', icon: '☀️' },
-  evening: { label: 'Evening', icon: '🌙' }
+  morning: { labelKey: 'plan.morning', icon: '🌅' },
+  afternoon: { labelKey: 'plan.afternoon', icon: '☀️' },
+  evening: { labelKey: 'plan.evening', icon: '🌙' }
 }
 
 function Photo({ src, alt, className }) {
@@ -29,7 +30,11 @@ function Photo({ src, alt, className }) {
 }
 
 function AIPlan() {
-  usePageTitle('AI Plan')
+  const { t } = useLang()
+  usePageTitle(t('plan.title'))
+
+  // 1 day / 2 days / 3 days, and the Arabic forms يوم واحد / يومان / 3 أيام.
+  const dayLabel = (n) => (n === 1 ? t('plan.dayOne') : n === 2 ? t('plan.dayTwo') : t('plan.dayMany', { n }))
   const [citiesLoading, setCitiesLoading] = useState(true)
   const [cities, setCities] = useState([])
   const [city, setCity] = useState('')
@@ -192,7 +197,7 @@ function AIPlan() {
       setPlan(saved)
       setDraft(saved.itinerary.map(d => ({ slots: d.slots.map(s => ({ slot: s.slot, place: { ...s.place } })) })))
       setDirty(false)
-      setSaveMsg('Your changes are saved to your account.')
+      setSaveMsg(t('plan.savedChanges'))
     } catch (err) {
       setSaveMsg(err.message)
     }
@@ -202,7 +207,7 @@ function AIPlan() {
     setSaveMsg('')
     try {
       await api.savePlan(body(seed))
-      setSaveMsg('Plan saved to your account.')
+      setSaveMsg(t('plan.savedPlan'))
     } catch (err) {
       setSaveMsg(err.message)
     }
@@ -212,12 +217,12 @@ function AIPlan() {
   if (!plan) {
     return (
       <div className="ai-plan w-[90%] max-w-3xl m-auto mb-10">
-        <h1 className="text-3xl font-bold text-center mt-6 mb-2">AI Plan</h1>
-        <p className="text-center text-gray-600 mb-6">Pick your trip details and get a full day by day plan.</p>
+        <h1 className="text-3xl font-bold text-center mt-6 mb-2">{t('plan.title')}</h1>
+        <p className="text-center text-gray-600 mb-6">{t('plan.intro')}</p>
 
         <form onSubmit={handleSubmit} className="bg-white rounded-lg shadow-lg p-5 grid gap-4">
           <label className="grid gap-1">
-            <span className="font-bold">Destination</span>
+            <span className="font-bold">{t('plan.destination')}</span>
             {citiesLoading ? (
               <div aria-busy="true" aria-label="Loading destinations"><Skeleton height={46} borderRadius={8} /></div>
             ) : (
@@ -228,23 +233,23 @@ function AIPlan() {
           </label>
 
           <label className="grid gap-1">
-            <span className="font-bold">Days</span>
+            <span className="font-bold">{t('plan.days')}</span>
             <select value={days} onChange={e => setDays(Number(e.target.value))} className="border border-gray-400 rounded-lg p-2 text-lg">
-              {[1, 2, 3, 4].map(n => <option key={n} value={n}>{n} {n === 1 ? 'day' : 'days'}</option>)}
+              {[1, 2, 3, 4].map(n => <option key={n} value={n}>{dayLabel(n)}</option>)}
             </select>
           </label>
 
           <label className="grid gap-1">
-            <span className="font-bold">Budget</span>
+            <span className="font-bold">{t('plan.budget')}</span>
             <select value={budget} onChange={e => setBudget(e.target.value)} className="border border-gray-400 rounded-lg p-2 text-lg">
-              <option value="low">Low</option>
-              <option value="medium">Medium</option>
-              <option value="high">High</option>
+              <option value="low">{t('plan.budgetLow')}</option>
+              <option value="medium">{t('plan.budgetMedium')}</option>
+              <option value="high">{t('plan.budgetHigh')}</option>
             </select>
           </label>
 
           <fieldset className="grid gap-2">
-            <legend className="font-bold mb-1">Interests</legend>
+            <legend className="font-bold mb-1">{t('plan.interests')}</legend>
             <div className="flex flex-wrap gap-2">
               {interestOptions.map(opt => (
                 <button
@@ -254,7 +259,7 @@ function AIPlan() {
                   aria-pressed={interests.includes(opt.value)}
                   className={`px-3 py-1 rounded-lg border cursor-pointer ${interests.includes(opt.value) ? 'bg-amber-400 border-amber-500' : 'bg-white border-gray-400'}`}
                 >
-                  {opt.label}
+                  {t(opt.labelKey)}
                 </button>
               ))}
             </div>
@@ -263,7 +268,7 @@ function AIPlan() {
           {error && <p className="text-red-600">{error}</p>}
 
           <button type="submit" disabled={citiesLoading || loading || !city} className="btn-primary text-lg">
-            {citiesLoading ? 'Loading destinations...' : loading ? 'Planning your trip...' : 'Create my plan'}
+            {citiesLoading ? t('plan.loadingCities') : loading ? t('plan.creating') : t('plan.create')}
           </button>
         </form>
       </div>
@@ -279,32 +284,32 @@ function AIPlan() {
         <Photo src={cover} alt={plan.city} className="absolute inset-0 w-full h-full" />
         <div className="absolute inset-0 bg-black/50" />
         <div className="relative h-full flex flex-col items-center justify-center text-center text-white px-4">
-          <p className="uppercase tracking-widest text-amber-300 text-sm mb-2">Your AI trip plan</p>
-          <h1 className="text-3xl md:text-5xl font-bold mb-3">{plan.days} {plan.days === 1 ? 'day' : 'days'} in {plan.city}</h1>
+          <p className="uppercase tracking-widest text-amber-300 text-sm mb-2">{t('plan.eyebrow')}</p>
+          <h1 className="text-3xl md:text-5xl font-bold mb-3">{t('plan.headline', { dayCount: dayLabel(plan.days), city: plan.city })}</h1>
           <div className="flex flex-wrap justify-center gap-2 text-sm">
-            <span className="bg-white/20 rounded-full px-3 py-1">💰 {budgetLabels[plan.budget]} budget</span>
-            <span className="bg-white/20 rounded-full px-3 py-1">~${plan.cost.perDay} per day</span>
-            <span className="bg-white/20 rounded-full px-3 py-1">~${total} total</span>
+            <span className="bg-white/20 rounded-full px-3 py-1">💰 {t('plan.budgetChip', { label: t(budgetLabels[plan.budget]) })}</span>
+            <span className="bg-white/20 rounded-full px-3 py-1">{t('plan.perDay', { value: plan.cost.perDay })}</span>
+            <span className="bg-white/20 rounded-full px-3 py-1">{t('plan.total', { value: total })}</span>
             {interests.map(i => (
-              <span key={i} className="bg-amber-400 text-black rounded-full px-3 py-1">{interestOptions.find(o => o.value === i)?.label}</span>
+              <span key={i} className="bg-amber-400 text-black rounded-full px-3 py-1">{t(interestOptions.find(o => o.value === i)?.labelKey)}</span>
             ))}
           </div>
           <div className="flex flex-wrap justify-center gap-3 mt-5">
             {editing ? (
               <>
                 <button onClick={saveChanges} disabled={!dirty || previewing || !getToken()} className="btn-primary">
-                  💾 Save changes
+                  💾 {t('plan.saveChanges')}
                 </button>
-                <button onClick={cancelEdit} className="btn-secondary">Cancel edits</button>
+                <button onClick={cancelEdit} className="btn-secondary">{t('plan.cancelEdits')}</button>
               </>
             ) : (
               <>
                 <button onClick={handleRegenerate} disabled={regenerating} className="btn-secondary">
-                  {regenerating ? 'Building a new plan...' : '🔄 Regenerate'}
+                  {regenerating ? t('plan.regenerating') : `🔄 ${t('plan.regenerate')}`}
                 </button>
-                <button onClick={startEdit} className="btn-secondary">🛠️ Edit plan</button>
+                <button onClick={startEdit} className="btn-secondary">🛠️ {t('plan.editPlan')}</button>
                 <button onClick={() => setPlan(null)} className="btn-primary">
-                  ✏️ Edit form
+                  ✏️ {t('plan.editForm')}
                 </button>
               </>
             )}
@@ -313,11 +318,11 @@ function AIPlan() {
       </div>
 
       <div className="w-[90%] max-w-4xl m-auto">
-        <p className="text-gray-500 text-sm text-center mt-3">{plan.cost.note}</p>
+        <p className="text-gray-500 text-sm text-center mt-3">{plan.hotel ? t('plan.costNoteHotel') : t('plan.costNoteNoHotel')}</p>
         {error && <p className="text-red-600 text-center">{error}</p>}
         {(editing || saveMsg) && (
           <p className="text-center text-amber-700 font-bold">
-            {previewing ? 'Updating the plan...' : saveMsg || (dirty ? 'Unsaved changes' : 'Edit mode: swap, remove or add a stop, then save.')}
+            {previewing ? t('plan.updating') : saveMsg || (dirty ? t('plan.unsaved') : t('plan.editHint'))}
           </p>
         )}
 
@@ -325,17 +330,17 @@ function AIPlan() {
           <div className="bg-white rounded-xl shadow-lg overflow-hidden mt-6 md:flex">
             <Photo src={plan.hotel.image} alt={plan.hotel.name} className="w-full md:w-64 h-48 md:h-auto" />
             <div className="p-5">
-              <p className="text-amber-600 font-bold text-sm uppercase">Where to stay</p>
-              <h2 className="text-2xl font-bold mb-1">{plan.hotel.name}</h2>
-              <p className="text-gray-600 mb-2">📍 {plan.hotel.location}</p>
-              <p className="text-gray-700 mb-2">{plan.hotel.priceText}</p>
+              <p className="text-amber-600 font-bold text-sm uppercase">{t('plan.whereToStay')}</p>
+              <h2 className="text-2xl font-bold mb-1" dir="ltr">{plan.hotel.name}</h2>
+              <p className="text-gray-600 mb-2">📍 <span dir="ltr">{plan.hotel.location}</span></p>
+              <p className="text-gray-700 mb-2" dir="ltr">{plan.hotel.priceText}</p>
               {plan.hotel.rating && <p className="font-bold">⭐ {plan.hotel.rating}/5</p>}
             </div>
           </div>
         )}
 
         {!plan.hotel && (
-          <p className="bg-amber-100 border border-amber-300 rounded-lg p-3 mt-6 text-gray-800">There are no hotels listed for {plan.city} yet, so this plan has no hotel and the cost covers food, transport and tickets only.</p>
+          <p className="bg-amber-100 border border-amber-300 rounded-lg p-3 mt-6 text-gray-800">{t('plan.noHotel', { city: plan.city })}</p>
         )}
 
         {plan.itinerary.map((d, dayIdx) => (
@@ -344,8 +349,8 @@ function AIPlan() {
               <Photo src={d.slots[0]?.place.image} alt={`Day ${d.day}`} className="absolute inset-0 w-full h-full" />
               <div className="absolute inset-0 bg-gradient-to-t from-black/70 to-transparent" />
               <div className="absolute bottom-0 p-5 text-white">
-                <span className="bg-amber-400 text-black font-bold rounded-full px-3 py-1 text-sm">Day {d.day}</span>
-                {d.area && <span className="ml-2 text-sm">{d.area}</span>}
+                <span className="inline-block bg-amber-400 text-black font-bold rounded-full px-3 py-1 text-sm whitespace-nowrap">{t('plan.day', { n: d.day })}</span>
+                {d.area && <span className="ml-2 text-sm" dir="ltr">{d.area}</span>}
               </div>
             </div>
 
@@ -356,9 +361,9 @@ function AIPlan() {
                   <div className="flex-1">
                     {editing ? (
                       <div className="flex flex-wrap items-center gap-2 mb-2">
-                        <span className="font-bold">{slotInfo[s.slot].label}:</span>
+                        <span className="font-bold">{t(slotInfo[s.slot].labelKey)}:</span>
                         <select
-                          aria-label={`${slotInfo[s.slot].label} stop`}
+                          aria-label={`${t(slotInfo[s.slot].labelKey)} stop`}
                           value={s.place.id}
                           onChange={e => swapStop(dayIdx, i, e.target.value)}
                           className="border border-gray-400 rounded-lg p-2 flex-1 min-w-52"
@@ -371,13 +376,13 @@ function AIPlan() {
                           disabled={d.slots.length === 1}
                           className="btn-secondary"
                         >
-                          Remove
+                          {t('plan.remove')}
                         </button>
                       </div>
                     ) : (
-                      <h3 className="font-bold">{slotInfo[s.slot].label}: {s.place.title}</h3>
+                      <h3 className="font-bold">{t(slotInfo[s.slot].labelKey)}: <span dir="ltr">{s.place.title}</span></h3>
                     )}
-                    <p className="text-gray-700 mb-2">{s.place.about}</p>
+                    <p className="text-gray-700 mb-2" dir="ltr">{s.place.about}</p>
                     <div className="relative h-32 w-full md:w-64 rounded-lg overflow-hidden shadow">
                       <Photo src={s.place.image} alt={s.place.title} className="absolute inset-0 w-full h-full" />
                     </div>
@@ -387,14 +392,14 @@ function AIPlan() {
 
               {editing && freeSlots(d).length > 0 && (
                 <div className="flex flex-wrap items-center gap-2 border-t border-gray-200 pt-4">
-                  <span className="font-bold text-gray-700">Add a stop:</span>
+                  <span className="font-bold text-gray-700">{t('plan.addStop')}</span>
                   <select
                     aria-label="Slot for the new stop"
                     value={addForm[dayIdx]?.slot || freeSlots(d)[0]}
                     onChange={e => setAddForm(prev => ({ ...prev, [dayIdx]: { ...prev[dayIdx], slot: e.target.value } }))}
                     className="border border-gray-400 rounded-lg p-2"
                   >
-                    {freeSlots(d).map(sl => <option key={sl} value={sl}>{slotInfo[sl].label}</option>)}
+                    {freeSlots(d).map(sl => <option key={sl} value={sl}>{t(slotInfo[sl].labelKey)}</option>)}
                   </select>
                   <select
                     aria-label="Place for the new stop"
@@ -402,10 +407,10 @@ function AIPlan() {
                     onChange={e => setAddForm(prev => ({ ...prev, [dayIdx]: { ...prev[dayIdx], placeId: e.target.value } }))}
                     className="border border-gray-400 rounded-lg p-2 flex-1 min-w-52"
                   >
-                    <option value="">Pick a place</option>
+                    <option value="">{t('plan.pickPlace')}</option>
                     {swapPlaces.filter(p => !usedIds.has(p.id)).map(p => <option key={p.id} value={p.id}>{p.name}</option>)}
                   </select>
-                  <button onClick={() => addStop(dayIdx)} disabled={!addForm[dayIdx]?.placeId} className="btn-secondary">Add</button>
+                  <button onClick={() => addStop(dayIdx)} disabled={!addForm[dayIdx]?.placeId} className="btn-secondary">{t('plan.add')}</button>
                 </div>
               )}
             </div>
@@ -414,14 +419,14 @@ function AIPlan() {
 
         <div className="text-center mt-8">
           {editing ? (
-            <p className="text-gray-600">Use Save changes at the top of the page when the plan looks right.</p>
+            <p className="text-gray-600">{t('plan.saveHint')}</p>
           ) : (
             <>
-              <button onClick={() => setPlan(null)} className="btn-primary text-lg">✏️ Edit form</button>
+              <button onClick={() => setPlan(null)} className="btn-primary text-lg">✏️ {t('plan.editForm')}</button>
               {getToken() ? (
-                <button onClick={handleSave} className="btn-secondary ml-3 text-lg">Save plan</button>
+                <button onClick={handleSave} className="btn-secondary ml-3 text-lg">{t('plan.savePlan')}</button>
               ) : (
-                <p className="text-gray-500 text-sm mt-3">Log in to save this plan.</p>
+                <p className="text-gray-500 text-sm mt-3">{t('plan.loginToSave')}</p>
               )}
             </>
           )}

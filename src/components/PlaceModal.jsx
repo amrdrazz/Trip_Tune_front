@@ -5,6 +5,7 @@ import { Autoplay, Navigation, Pagination } from 'swiper/modules'
 import 'swiper/css'
 import 'swiper/css/navigation'
 import 'swiper/css/pagination'
+import { useLang } from '../i18n/useLang.js'
 
 // Each place carries its own video link; YouTube links are turned into embed links.
 function embedUrl(video) {
@@ -14,6 +15,7 @@ function embedUrl(video) {
 }
 
 function PlaceModal({ place, isOpen, setIsOpen }) {
+  const { t } = useLang()
   if (!isOpen) return null
 
   return (
@@ -73,40 +75,40 @@ function PlaceModal({ place, isOpen, setIsOpen }) {
         )}
 
         <div className="place-details mt-4">
-          <p className="text-gray-700 mb-2">{place.description}</p>
-          <p className="text-gray-700 mb-2"><strong>Location:</strong> {place.location}</p>
+          <p className="text-gray-700 mb-2" dir="ltr">{place.description}</p>
+          <p className="text-gray-700 mb-2"><strong>{t('modal.location')}</strong> <span dir="ltr">{place.location}</span></p>
         </div>
 
         <div className="grid grid-cols-2 gap-4 mt-4">
           <div className="place-best-time mb-2 p-2 rounded-lg shadow-lg">
-            <p className="text-gray-700"><strong>Best Time to Visit:</strong> {place.bestTime}</p>
+            <p className="text-gray-700"><strong>{t('modal.bestTime')}</strong> <span dir="ltr">{place.bestTime}</span></p>
           </div>
           <div className="place-crowded-time mb-2 p-2 rounded-lg shadow-lg">
-            <p className="text-gray-700"><strong>Most Crowded Time:</strong> {place.crowdedTime}</p>
+            <p className="text-gray-700"><strong>{t('modal.crowded')}</strong> {place.crowdedTime}</p>
           </div>
           <div className="place-ticket mb-2 p-2 rounded-lg shadow-lg">
-            <p className="text-gray-700"><strong>Ticket Price:</strong> {place.ticket}</p>
+            <p className="text-gray-700"><strong>{t('modal.ticket')}</strong> {place.ticket}</p>
           </div>
           <div className="place-kids mb-2 p-2 rounded-lg shadow-lg">
-            <p className="text-gray-700"><strong>Suitable for Kids:</strong> {place.kids}</p>
+            <p className="text-gray-700"><strong>{t('modal.kids')}</strong> {place.kids}</p>
           </div>
           <div className="place-facilities mb-2 p-2 rounded-lg shadow-lg">
-            <p className="text-gray-700"><strong>Facilities:</strong> {place.facilities}</p>
+            <p className="text-gray-700"><strong>{t('modal.facilities')}</strong> <span dir="ltr">{place.facilities}</span></p>
           </div>
           <div className="place-rating mb-2 p-2 rounded-lg shadow-lg">
-            <p className="text-gray-700"><strong>Rating:</strong> {formatRating(place.rating)}</p>
+            <p className="text-gray-700"><strong>{t('modal.rating')}</strong> {formatRating(place.rating)}</p>
           </div>
           <div className="place-tags mb-2 p-2 rounded-lg shadow-lg">
-            <p className="text-gray-700"><strong>Tags:</strong> {place.tags.join(', ')}</p>
+            <p className="text-gray-700"><strong>{t('modal.tags')}</strong> {place.tags.join(', ')}</p>
           </div>
           <div className="place-tips mb-2 p-2 rounded-lg shadow-lg">
-            <p className="text-gray-700"><strong>Tips:</strong> {place.tips}</p>
+            <p className="text-gray-700"><strong>{t('modal.tips')}</strong> {place.tips}</p>
           </div>
           <div className="place-warnings mb-2 p-2 rounded-lg shadow-lg">
-            <p className="text-gray-700"><strong>Warnings:</strong> {place.warnings}</p>
+            <p className="text-gray-700"><strong>{t('modal.warnings')}</strong> {place.warnings}</p>
           </div>
           <div className="place-value mb-2 p-2 rounded-lg shadow-lg">
-            <p className="text-gray-700"><strong>Value:</strong> {place.value}</p>
+            <p className="text-gray-700"><strong>{t('modal.value')}</strong> {place.value}</p>
           </div>
         </div>
         <div className="map-link w-auto p-auto mt-4 flex justify-center">
@@ -116,7 +118,7 @@ function PlaceModal({ place, isOpen, setIsOpen }) {
             rel="noopener noreferrer"
             className="btn-primary text-center"
           >
-            View on Map
+            {t('modal.map')}
           </a>
         </div>
       </div>
