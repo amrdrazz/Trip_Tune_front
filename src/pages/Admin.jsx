@@ -8,7 +8,8 @@ import personas, { personaName } from '../assets/data/personas'
 
 const VIBES = Object.values(personas)
 const inputCls = 'border border-gray-400 rounded-lg p-2 text-base font-normal'
-const blankPlace = { title: '', titleAr: '', about: '', aboutAr: '', city: '', image: '', tags: '', rating: '', vibe: '' }
+const blankPlace = { title: '', titleAr: '', about: '', aboutAr: '', city: '', images: [''], tags: '', rating: '', vibe: '' }
+const MAX_PHOTOS = 6
 const blankHotel = { name: '', nameAr: '', about: '', aboutAr: '', city: '', image: '', priceText: '', rating: '' }
 
 const toNumber = (v) => (v === '' || v === null || v === undefined ? undefined : Number(v))
@@ -77,7 +78,7 @@ function Admin() {
       about: placeForm.about.trim() || undefined,
       aboutAr: placeForm.aboutAr.trim() || undefined,
       city: placeForm.city.trim(),
-      image: placeForm.image.trim(),
+      images: placeForm.images.map((u) => u.trim()).filter(Boolean),
       rating: toNumber(placeForm.rating),
       tags: toList(placeForm.tags),
       vibe: placeForm.vibe || undefined,
@@ -111,7 +112,7 @@ function Admin() {
     setEditingPlace(p.id)
     setPlaceForm({
       title: p.title || '', titleAr: p.titleAr || '', about: p.about || '', aboutAr: p.aboutAr || '',
-      city: p.city || '', image: (p.images && p.images[0]) || '', tags: (p.tags || []).join(', '),
+      city: p.city || '', images: p.images && p.images.length ? p.images : [''], tags: (p.tags || []).join(', '),
       rating: p.rating ?? '', vibe: p.vibe || '',
     })
     setTab('places'); setMessage(''); setError('')
@@ -233,9 +234,35 @@ function Admin() {
             <Field label={t('admin.city')}>
               <input required list="admin-cities" className={inputCls} value={placeForm.city} onChange={(e) => setPlaceForm({ ...placeForm, city: e.target.value })} />
             </Field>
-            <Field label={t('admin.image')}><input type="url" className={inputCls} value={placeForm.image} onChange={(e) => setPlaceForm({ ...placeForm, image: e.target.value })} placeholder="https://" /></Field>
+            <div className="flex flex-col gap-1 text-sm font-bold text-gray-700 md:col-span-2">
+              <span>{t('admin.images')}</span>
+              <div className="flex flex-col gap-2">
+                {placeForm.images.map((url, i) => (
+                  <div key={i} className="flex items-center gap-2">
+                    <input
+                      type="url"
+                      className={`${inputCls} flex-1`}
+                      value={url}
+                      placeholder="https://"
+                      onChange={(e) => setPlaceForm({ ...placeForm, images: placeForm.images.map((u, j) => (j === i ? e.target.value : u)) })}
+                    />
+                    {i > 0 && (
+                      <button type="button" className="btn-secondary" onClick={() => setPlaceForm({ ...placeForm, images: placeForm.images.filter((_, j) => j !== i) })}>
+                        {t('admin.removeImage')}
+                      </button>
+                    )}
+                  </div>
+                ))}
+                {placeForm.images.length < MAX_PHOTOS && (
+                  <button type="button" className="btn-secondary self-start" onClick={() => setPlaceForm({ ...placeForm, images: [...placeForm.images, ''] })}>
+                    {t('admin.addImage')}
+                  </button>
+                )}
+                <span className="text-xs font-normal text-gray-500">{t('admin.imagesHint')}</span>
+              </div>
+            </div>
             <Field label={t('admin.tags')}><input className={inputCls} value={placeForm.tags} onChange={(e) => setPlaceForm({ ...placeForm, tags: e.target.value })} /></Field>
-            <Field label={t('admin.rating')}><input type="number" min="0" max="5" step="0.1" className={inputCls} value={placeForm.rating} onChange={(e) => setPlaceForm({ ...placeForm, rating: e.target.value })} /></Field>
+            <Field label={t('admin.rating')}><input type="number" min="0" max="5" step="any" className={inputCls} value={placeForm.rating} onChange={(e) => setPlaceForm({ ...placeForm, rating: e.target.value })} /></Field>
             <Field label={t('admin.vibe')}>
               <select className={inputCls} value={placeForm.vibe} onChange={(e) => setPlaceForm({ ...placeForm, vibe: e.target.value })}>
                 <option value="">{t('admin.none')}</option>
@@ -258,6 +285,7 @@ function Admin() {
                   <th className="p-2 text-start">{t('admin.col.city')}</th>
                   <th className="p-2 text-start">{t('admin.col.rating')}</th>
                   <th className="p-2 text-start">{t('admin.col.tags')}</th>
+                  <th className="p-2 text-start">{t('admin.images')}</th>
                   <th className="p-2 text-start">{t('admin.col.actions')}</th>
                 </tr>
               </thead>
@@ -271,13 +299,14 @@ function Admin() {
                     <td className="p-2 whitespace-nowrap">{p.city}</td>
                     <td className="p-2">{p.rating ?? '-'}</td>
                     <td className="p-2 text-sm">{(p.tags || []).join(', ')}</td>
+                    <td className="p-2 whitespace-nowrap">{(p.images || []).length}</td>
                     <td className="p-2 whitespace-nowrap">
                       <button className="btn-secondary me-2" onClick={() => startEditPlace(p)}>{t('admin.edit')}</button>
                       <button className="btn-secondary" onClick={() => removePlace(p)}>{t('admin.delete')}</button>
                     </td>
                   </tr>
                 ))}
-                {!places.length && <tr><td className="p-3" colSpan={5}>{t('admin.empty')}</td></tr>}
+                {!places.length && <tr><td className="p-3" colSpan={6}>{t('admin.empty')}</td></tr>}
               </tbody>
             </table>
           </div>
@@ -297,7 +326,7 @@ function Admin() {
             </Field>
             <Field label={t('admin.image')}><input type="url" className={inputCls} value={hotelForm.image} onChange={(e) => setHotelForm({ ...hotelForm, image: e.target.value })} placeholder="https://" /></Field>
             <Field label={t('admin.price')}><input className={inputCls} value={hotelForm.priceText} onChange={(e) => setHotelForm({ ...hotelForm, priceText: e.target.value })} /></Field>
-            <Field label={t('admin.rating')}><input type="number" min="0" max="5" step="0.1" className={inputCls} value={hotelForm.rating} onChange={(e) => setHotelForm({ ...hotelForm, rating: e.target.value })} /></Field>
+            <Field label={t('admin.rating')}><input type="number" min="0" max="5" step="any" className={inputCls} value={hotelForm.rating} onChange={(e) => setHotelForm({ ...hotelForm, rating: e.target.value })} /></Field>
             <div className="flex items-end gap-3">
               <button type="submit" disabled={busy} className="btn-primary">{busy ? t('admin.saving') : t('admin.save')}</button>
               {editingHotel && (
