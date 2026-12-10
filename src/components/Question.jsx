@@ -1,3 +1,4 @@
+import { useLang } from '../i18n/useLang.js'
 
 const options = [
     { en: "Strongly Agree", ar: "موافق جدًا", value: 5 }, 
@@ -10,10 +11,11 @@ const options = [
 
 
 function Quistion({ question, selectedOption, onOptionSelect }) {
+  const { lang } = useLang()
 
   return (
     <div className="quistion p-4 border border-gray-300 rounded-md max-[764px]:p-2">
-      <p className="font-bold mb-2">{question}</p>
+      <p className="font-bold mb-2">{question[lang] ?? question.en}</p>
       <ul className="w-[80%] flex items-center justify-between gap-2 max-[1024px]:w-full max-[764px]:flex-wrap max-[764px]:text-sm">
         {options.map((option, index) => (
           <li key={index}>
@@ -25,7 +27,7 @@ function Quistion({ question, selectedOption, onOptionSelect }) {
               }`}
               onClick={() => onOptionSelect(option.value)}
             >
-              {option.en}
+              {option[lang] ?? option.en}
             </button>
           </li>
         ))}

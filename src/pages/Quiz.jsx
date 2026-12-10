@@ -3,14 +3,16 @@ import Progressbar from '../components/Progressbar'
 import hermanQuestions from '../assets/data/hermanQuestions.js'
 import Quistion from '../components/Question.jsx'
 import { Link } from 'react-router-dom'
-import personas from '../assets/data/personas'
+import personas, { personaName, personaText } from '../assets/data/personas'
 import usePageTitle from '../hooks/usePageTitle'
 import { api, getToken, saveUser, setPendingPersona } from '../api'
+import { useLang } from '../i18n/useLang.js'
 
 const QUESTIONS_PER_PAGE = 7
 
 function Quiz() {
-  usePageTitle('Quiz')
+  const { lang, t } = useLang()
+  usePageTitle(t('title.quiz'))
 
   const [currentPage, setCurrentPage] = useState(0);
   const [answers, setAnswers] = useState({});
@@ -47,7 +49,7 @@ function Quiz() {
     )
 
     if (!allAnswered) {
-      setError('Please answer all questions before proceeding.')
+      setError(t('quiz.answerAll'))
       return
     }
 
@@ -126,29 +128,30 @@ function Quiz() {
   if (result) {
     const { scores, dominantTypes } = result;
     const max = Math.max(...Object.values(scores), 1);
+    const nameOf = (type) => personaName(personas[type], lang);
     return (
       <div className="quiz-result flex flex-col items-center bg-gray-100 mx-auto py-10 min-h-[60vh]">
         <div className="w-[70%] max-[1024px]:w-[95%] bg-white rounded-lg shadow-lg p-8 max-[764px]:p-4">
-          <p className="uppercase tracking-widest text-amber-600 text-sm font-bold mb-2">Your quiz result</p>
+          <p className="uppercase tracking-widest text-amber-600 text-sm font-bold mb-2">{t('result.eyebrow')}</p>
           <h1 className="text-3xl font-bold mb-4">
             {dominantTypes.length === 1
-              ? `You are ${/^[AEIOU]/.test(personas[dominantTypes[0]].name) ? 'an' : 'a'} ${personas[dominantTypes[0]].name} traveler`
-              : `You are a mix: ${dominantTypes.map(t => personas[t].name).join(' + ')}`}
+              ? t('result.single', { article: /^[AEIOU]/.test(nameOf(dominantTypes[0])) ? 'an' : 'a', name: nameOf(dominantTypes[0]) })
+              : t('result.mix', { names: dominantTypes.map(nameOf).join(' + ') })}
           </h1>
 
-          {dominantTypes.map(t => (
-            <p key={t} className="text-gray-700 mb-3"><strong>{personas[t].name}:</strong> {personas[t].text}</p>
+          {dominantTypes.map(t2 => (
+            <p key={t2} className="text-gray-700 mb-3"><strong>{nameOf(t2)}:</strong> {personaText(personas[t2], lang)}</p>
           ))}
 
           <div className="my-6 grid gap-3">
-            {Object.keys(personas).map(t => (
-              <div key={t}>
+            {Object.keys(personas).map(t2 => (
+              <div key={t2}>
                 <div className="flex justify-between text-sm mb-1">
-                  <span>{personas[t].name}</span>
-                  <span>{scores[t]}</span>
+                  <span>{nameOf(t2)}</span>
+                  <span>{scores[t2]}</span>
                 </div>
                 <div className="h-3 bg-gray-200 rounded-full overflow-hidden">
-                  <div className={`h-full ${dominantTypes.includes(t) ? 'bg-amber-400' : 'bg-gray-400'}`} style={{ width: `${(scores[t] / max) * 100}%` }} />
+                  <div className={`h-full ${dominantTypes.includes(t2) ? 'bg-amber-400' : 'bg-gray-400'}`} style={{ width: `${(scores[t2] / max) * 100}%` }} />
                 </div>
               </div>
             ))}
@@ -156,30 +159,30 @@ function Quiz() {
 
           {getToken() ? (
             <p className="mb-4 text-gray-700">
-              {saveState === 'saving' && 'Saving your result to your account...'}
-              {saveState === 'saved' && 'Saved to your account, so your places and plans match it from now on.'}
-              {saveState === 'error' && 'We could not save your result this time. It still works for this visit.'}
+              {saveState === 'saving' && t('result.saving')}
+              {saveState === 'saved' && t('result.saved')}
+              {saveState === 'error' && t('result.saveError')}
             </p>
           ) : (
             <div className="mb-4 rounded-lg border border-amber-300 bg-amber-50 p-4">
-              <p className="font-bold mb-1">Keep your result</p>
+              <p className="font-bold mb-1">{t('result.keepTitle')}</p>
               <p className="text-gray-700 mb-3">
-                Sign up and we save your {personas[dominantTypes[0]].name} traveler type to your account, so your places and plans match it next time.
+                {t('result.keepText', { name: nameOf(dominantTypes[0]) })}
               </p>
               <div className="flex flex-wrap gap-3">
-                <Link to="/register" className="btn-primary">Sign up</Link>
-                <Link to="/login" className="btn-secondary">Log in</Link>
+                <Link to="/register" className="btn-primary">{t('nav.signup')}</Link>
+                <Link to="/login" className="btn-secondary">{t('nav.login')}</Link>
               </div>
             </div>
           )}
 
           <div className="flex flex-wrap gap-3">
-            {dominantTypes.map(t => (
-              <Link key={t} to={`/destination?persona=${t}`} className="btn-primary text-lg">
-                See {personas[t].name} places
+            {dominantTypes.map(t2 => (
+              <Link key={t2} to={`/destination?persona=${t2}`} className="btn-primary text-lg">
+                {t('result.seePlaces', { name: nameOf(t2) })}
               </Link>
             ))}
-            <button onClick={retake} className="btn-secondary text-lg">Retake quiz</button>
+            <button onClick={retake} className="btn-secondary text-lg">{t('result.retake')}</button>
           </div>
         </div>
       </div>
@@ -189,7 +192,7 @@ function Quiz() {
   return (
     <div className="quiz flex flex-col items-center bg-gray-100 mx-auto pt-10">
       <div className="progress w-[70%] flex flex-col items-start gap-1  mb-4 max-[1024px]:w-[95%]">
-        <p>You answered {answeredCount} out of {totalQuestions} questions</p>
+        <p>{t('quiz.progress', { answered: answeredCount, total: totalQuestions })}</p>
         <Progressbar completed={answeredCount} total={totalQuestions} />
       </div>
 
@@ -197,7 +200,7 @@ function Quiz() {
         <ul className="list-none border border-gray-300 rounded-md p-4 max-[764px]:p-2">
           {currentQuestions.map((question, index) => (
             <li key={startIndex + index} className="mb-4">
-              <Quistion question={question.en} selectedOption={answers[startIndex + index] ?? null} onOptionSelect={(value) => handleOptionSelect(startIndex + index, value)} />
+              <Quistion question={question} selectedOption={answers[startIndex + index] ?? null} onOptionSelect={(value) => handleOptionSelect(startIndex + index, value)} />
             </li>
           ))}
         </ul>
@@ -211,13 +214,13 @@ function Quiz() {
           onClick={handlePrevious}
           disabled={currentPage === 0}
         >
-          Previous
+          {t('quiz.previous')}
         </button>
         <button
           className="btn-primary"
           onClick={handleNext}
         >
-          {currentPage < totalPages - 1 ? 'Next' : 'Finish'}
+          {currentPage < totalPages - 1 ? t('quiz.next') : t('quiz.finish')}
         </button>
       </div>
     </div>

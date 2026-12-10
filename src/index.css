@@ -1,5 +1,15 @@
 @import "tailwindcss";
 
+/* Arabic reads right to left; the page direction is set on <html> by the language switch. */
+html[lang="ar"] body {
+    font-family: "Segoe UI", Tahoma, "Noto Naskh Arabic", "Geeza Pro", Arial, sans-serif;
+}
+
+html[lang="ar"] .progress,
+html[lang="ar"] .actions {
+    text-align: right;
+}
+
 .home{
     height: calc(100vh - 81px);
     width: 100%;
