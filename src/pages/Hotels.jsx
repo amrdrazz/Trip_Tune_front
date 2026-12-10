@@ -4,7 +4,8 @@ import HotelCard from '../components/HotelCard'
 import HotelModal from '../components/HotelModal';
 import { CardSkeletonGrid } from '../components/CardSkeleton';
 import usePageTitle from '../hooks/usePageTitle';
-import { useLang } from '../i18n/useLang.js';
+import { useLang } from '../i18n/useLang.js'
+import { errorText } from '../i18n/errors.js';
 import { localizeHotel } from '../i18n/localize.js';
 
 const PAGE_SIZE = 12;
@@ -22,9 +23,9 @@ function Hotels() {
   useEffect(() => {
     api.hotels()
       .then(setHotels)
-      .catch(e => setError(e.message))
+      .catch(e => setError(errorText(e, lang)))
       .finally(() => setLoading(false));
-  }, []);
+  }, [lang]);
 
   const term = search.trim().toLowerCase();
   const shown = hotels.filter((hotel) => {

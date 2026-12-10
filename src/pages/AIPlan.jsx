@@ -4,6 +4,7 @@ import 'react-loading-skeleton/dist/skeleton.css'
 import { api, getToken } from '../api'
 import usePageTitle from '../hooks/usePageTitle'
 import { useLang } from '../i18n/useLang.js'
+import { errorText } from '../i18n/errors.js'
 import { localizePlan, localizePlace, cityName, areaName } from '../i18n/localize.js'
 
 // Each interest chip sends a few tags that exist in the places data.
@@ -60,9 +61,9 @@ function AIPlan() {
   useEffect(() => {
     api.planCities()
       .then(list => { setCities(list); if (list.length) setCity(list[0]) })
-      .catch(e => setError(e.message))
+      .catch(e => setError(errorText(e, lang)))
       .finally(() => setCitiesLoading(false))
-  }, [])
+  }, [lang])
 
   const toggleInterest = (value) => {
     setInterests(prev => prev.includes(value) ? prev.filter(v => v !== value) : [...prev, value])
@@ -91,7 +92,7 @@ function AIPlan() {
       setSeed(s)
       window.scrollTo({ top: 0 })
     } catch (err) {
-      setError(err.message)
+      setError(errorText(err, lang))
     } finally {
       setLoading(false)
     }
@@ -108,7 +109,7 @@ function AIPlan() {
       setSeed(s)
       window.scrollTo({ top: 0 })
     } catch (err) {
-      setError(err.message)
+      setError(errorText(err, lang))
     } finally {
       setRegenerating(false)
     }
@@ -137,7 +138,7 @@ function AIPlan() {
         const inCity = all.filter(p => p.city === plan.city)
         setSwapPlaces(inCity.length > 1 ? inCity : all)
       } catch (err) {
-        setError(err.message)
+        setError(errorText(err, lang))
       }
     }
   }
@@ -161,7 +162,7 @@ function AIPlan() {
       const { plan: fresh } = await api.previewPlan(planPayload(next))
       setPlan(fresh)
     } catch (err) {
-      setError(err.message)
+      setError(errorText(err, lang))
     } finally {
       setPreviewing(false)
     }

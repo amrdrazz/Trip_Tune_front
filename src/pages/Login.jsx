@@ -4,9 +4,10 @@ import PasswordInput from '../components/PasswordInput'
 import usePageTitle from '../hooks/usePageTitle'
 import { api, saveSession, saveUser, getPendingPersona, clearPendingPersona } from '../api'
 import { useLang } from '../i18n/useLang.js'
+import { errorText } from '../i18n/errors.js'
 
 function Login() {
-  const { t } = useLang()
+  const { t, lang } = useLang()
   usePageTitle(t('login.title'))
   const navigate = useNavigate()
   const [identifier, setIdentifier] = useState('')
@@ -34,7 +35,7 @@ function Login() {
       clearPendingPersona()
       navigate(pending ? `/destination?persona=${pending}` : '/')
     } catch (err) {
-      setError(err.message)
+      setError(errorText(err, lang))
     } finally {
       setLoading(false)
     }
@@ -54,6 +55,7 @@ function Login() {
         </div>
         {error && <p className='text-red-600 mb-3'>{error}</p>}
         <button type="submit" disabled={loading} className='btn-primary'>{loading ? t('login.loading') : t('login.title')}</button>
+        <p className='mt-3'><Link to='/forgot-password' className='text-sm underline text-blue-700'>{t('login.forgot')}</Link></p>
         <p className='mt-4 text-gray-600'>{t('login.noAccount')} <Link to='/register' className='font-bold underline'>{t('nav.signup')}</Link></p>
       </form>
     </div>
