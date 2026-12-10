@@ -51,7 +51,7 @@ function Navbar() {
           {user ? (
             <>
               <span className="font-bold text-gray-700">{user.username}</span>
-              {personaName && <span className="text-sm font-bold px-3 py-1 rounded-full bg-amber-100 text-amber-800">{personaName}</span>}
+              {personaName && <span className="hidden xl:inline-block whitespace-nowrap text-xs font-bold px-2 py-1 rounded-full bg-amber-100 text-amber-800" title="Your traveler type from the quiz">{personaName}</span>}
               <button onClick={logout} className="font-bold p-2 bg-gray-300 rounded-lg transition-all hover:scale-105 hover:-translate-y-0.5 text-nowrap cursor-pointer">Log out</button>
             </>
           ) : (
