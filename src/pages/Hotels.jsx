@@ -5,11 +5,12 @@ import HotelModal from '../components/HotelModal';
 import { CardSkeletonGrid } from '../components/CardSkeleton';
 import usePageTitle from '../hooks/usePageTitle';
 import { useLang } from '../i18n/useLang.js';
+import { localizeHotel } from '../i18n/localize.js';
 
 const PAGE_SIZE = 12;
 
 function Hotels() {
-  const { t } = useLang();
+  const { t, lang } = useLang();
   usePageTitle(t('hotels.title'));
   const [visible, setVisible] = useState(PAGE_SIZE);
 
@@ -25,7 +26,11 @@ function Hotels() {
       .finally(() => setLoading(false));
   }, []);
 
-  const shown = hotels.filter(h => `${h.name} ${h.location}`.toLowerCase().includes(search.trim().toLowerCase()));
+  const term = search.trim().toLowerCase();
+  const shown = hotels.filter((hotel) => {
+    const ar = localizeHotel(hotel, lang);
+    return `${hotel.name} ${hotel.location} ${ar.name} ${ar.location}`.toLowerCase().includes(term);
+  });
 
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [selectedHotel, setSelectedHotel] = useState(null);

@@ -9,6 +9,7 @@ import PlaceModal from '../components/PlaceModal';
 import { CardSkeletonGrid } from '../components/CardSkeleton';
 import usePageTitle from '../hooks/usePageTitle';
 import { useLang } from '../i18n/useLang.js';
+import { localizePlace } from '../i18n/localize.js';
 import { personaName, personaText } from '../assets/data/personas';
 
 const PAGE_SIZE = 12;
@@ -44,11 +45,22 @@ function Destination() {
   const [error, setError] = useState('');
 
   useEffect(() => {
-    api.places({ vibe: persona, search: query })
-      .then(list => { setDestinations(list); setVisible(PAGE_SIZE); setError(''); })
+    api.places({ vibe: persona })
+      .then(list => { setDestinations(list); setError(''); })
       .catch(e => setError(e.message))
       .finally(() => setLoading(false));
-  }, [persona, query]);
+  }, [persona]);
+
+  // Search runs here so a query matches the Arabic name and city too, not only the English text.
+  const term = query.trim().toLowerCase();
+  const matching = term
+    ? destinations.filter((place) => {
+        const ar = localizePlace(place, lang);
+        return `${place.name} ${place.location} ${place.description || ''} ${ar.name} ${ar.location} ${ar.description || ''}`
+          .toLowerCase()
+          .includes(term);
+      })
+    : destinations;
 
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [selectedPlace, setSelectedPlace] = useState(null);
@@ -74,25 +86,25 @@ function Destination() {
         </div>
       )}
 
-      <form onSubmit={(e) => { e.preventDefault(); setQuery(search.trim()); }} className='flex items-center justify-center gap-3 mb-6'>
+      <form onSubmit={(e) => { e.preventDefault(); setQuery(search.trim()); setVisible(PAGE_SIZE); }} className='flex items-center justify-center gap-3 mb-6'>
         <input type="text" value={search} onChange={(e) => setSearch(e.target.value)} placeholder={t('dest.searchPlaceholder')} className='border border-gray-400 rounded-lg p-2 text-lg' />
         <button type='submit' className='btn-primary'>{t('dest.search')}</button>
       </form>
 
       {error && <p className='text-center text-red-600 mb-4'>{error}</p>}
-      {!loading && !error && destinations.length === 0 && <p className='text-center text-gray-600 mb-4'>{t('dest.empty')}</p>}
+      {!loading && !error && matching.length === 0 && <p className='text-center text-gray-600 mb-4'>{t('dest.empty')}</p>}
 
       <div className="places w-[90%] m-auto grid grid-cols-2 gap-5 max-[764px]:grid-cols-1 mb-2">
         {loading && <CardSkeletonGrid count={6} />}
-        {destinations.slice(0, visible).map((destination) => (
+        {matching.slice(0, visible).map((destination) => (
           <PlaceCard key={destination.id} place={destination} onClick={() => openModal(destination)} />
         ))}
       </div>
 
-      {!loading && destinations.length > 0 && (
+      {!loading && matching.length > 0 && (
         <div className='text-center my-6'>
-          <p className='text-gray-600 mb-2'>{t('dest.showing', { shown: Math.min(visible, destinations.length), total: destinations.length })}</p>
-          {visible < destinations.length && <button onClick={() => setVisible(v => v + PAGE_SIZE)} className='btn-secondary'>{t('dest.loadMore')}</button>}
+          <p className='text-gray-600 mb-2'>{t('dest.showing', { shown: Math.min(visible, matching.length), total: matching.length })}</p>
+          {visible < matching.length && <button onClick={() => setVisible(v => v + PAGE_SIZE)} className='btn-secondary'>{t('dest.loadMore')}</button>}
         </div>
       )}
 
