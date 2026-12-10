@@ -16,7 +16,7 @@ function SafeImage({ src, alt, className = '' }) {
     )
   }
 
-  return <img src={src} alt={alt} loading="lazy" onError={() => setFailed(true)} className={className} />
+  return <img src={src} alt={alt} loading="lazy" decoding="async" onError={() => setFailed(true)} className={className} />
 }
 
 export default SafeImage
