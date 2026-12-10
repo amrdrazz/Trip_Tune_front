@@ -8,11 +8,14 @@ import PlaceCard from '../components/PlaceCard';
 import PlaceModal from '../components/PlaceModal';
 import { CardSkeletonGrid } from '../components/CardSkeleton';
 import usePageTitle from '../hooks/usePageTitle';
+import { useLang } from '../i18n/useLang.js';
+import { personaName, personaText } from '../assets/data/personas';
 
 const PAGE_SIZE = 12;
 
 function Destination() {
-  usePageTitle('Destinations');
+  const { lang, t } = useLang();
+  usePageTitle(t('dest.title'));
   const [visible, setVisible] = useState(PAGE_SIZE);
 
   const [searchParams] = useSearchParams();
@@ -57,27 +60,27 @@ function Destination() {
 
   return (
     <div className='destination'>
-      <h1 className='text-3xl font-bold text-center mt-6 mb-6'>Destinations</h1>
+      <h1 className='text-3xl font-bold text-center mt-6 mb-6'>{t('dest.title')}</h1>
 
       {personaKey && (
         <div className='w-[90%] m-auto mb-6 bg-amber-100 border border-amber-300 rounded-lg p-4 text-center'>
           <p className='font-bold'>
-            Places for the {personas[personaKey].name} traveler {urlPersona === personaKey ? '(from your quiz result)' : '(saved on your account)'}
+            {t('dest.personaTitle', { name: personaName(personas[personaKey], lang) })} {urlPersona === personaKey ? t('dest.fromQuiz') : t('dest.fromAccount')}
           </p>
-          <p className='text-gray-700 text-sm mb-2'>{personas[personaKey].text}</p>
-          <Link to='/destination?persona=none' className='underline text-blue-700'>Show all places</Link>
+          <p className='text-gray-700 text-sm mb-2'>{personaText(personas[personaKey], lang)}</p>
+          <Link to='/destination?persona=none' className='underline text-blue-700'>{t('dest.showAll')}</Link>
           <span className='mx-2'>|</span>
-          <Link to='/quiz' className='underline text-blue-700'>Retake quiz</Link>
+          <Link to='/quiz' className='underline text-blue-700'>{t('dest.retake')}</Link>
         </div>
       )}
 
       <form onSubmit={(e) => { e.preventDefault(); setQuery(search.trim()); }} className='flex items-center justify-center gap-3 mb-6'>
-        <input type="text" value={search} onChange={(e) => setSearch(e.target.value)} placeholder='Search for a destination...' className='border border-gray-400 rounded-lg p-2 text-lg' />
-        <button type='submit' className='btn-primary'>Search</button>
+        <input type="text" value={search} onChange={(e) => setSearch(e.target.value)} placeholder={t('dest.searchPlaceholder')} className='border border-gray-400 rounded-lg p-2 text-lg' />
+        <button type='submit' className='btn-primary'>{t('dest.search')}</button>
       </form>
 
       {error && <p className='text-center text-red-600 mb-4'>{error}</p>}
-      {!loading && !error && destinations.length === 0 && <p className='text-center text-gray-600 mb-4'>No places found.</p>}
+      {!loading && !error && destinations.length === 0 && <p className='text-center text-gray-600 mb-4'>{t('dest.empty')}</p>}
 
       <div className="places w-[90%] m-auto grid grid-cols-2 gap-5 max-[764px]:grid-cols-1 mb-2">
         {loading && <CardSkeletonGrid count={6} />}
@@ -88,8 +91,8 @@ function Destination() {
 
       {!loading && destinations.length > 0 && (
         <div className='text-center my-6'>
-          <p className='text-gray-600 mb-2'>Showing {Math.min(visible, destinations.length)} of {destinations.length}</p>
-          {visible < destinations.length && <button onClick={() => setVisible(v => v + PAGE_SIZE)} className='btn-secondary'>Load more</button>}
+          <p className='text-gray-600 mb-2'>{t('dest.showing', { shown: Math.min(visible, destinations.length), total: destinations.length })}</p>
+          {visible < destinations.length && <button onClick={() => setVisible(v => v + PAGE_SIZE)} className='btn-secondary'>{t('dest.loadMore')}</button>}
         </div>
       )}
 

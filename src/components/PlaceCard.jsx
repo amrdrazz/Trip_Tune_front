@@ -10,9 +10,9 @@ function PlaceCard({ place, onClick }) {
         </div>
 
         <div className="content p-3 flex flex-col gap-3">
-            <h3 className="text-xl font-bold">{place.name}</h3>
-            <p className="text-gray-600"><IoLocation className="inline mr-2 fill-blue-600 text-2xl" />{place.location}</p>
-            <p className="text-gray-700 description">{place.description}</p>
+            <h3 className="text-xl font-bold" dir="ltr">{place.name}</h3>
+            <p className="text-gray-600" dir="ltr"><IoLocation className="inline mr-2 fill-blue-600 text-2xl" />{place.location}</p>
+            <p className="text-gray-700 description" dir="ltr">{place.description}</p>
 
             <div className="rating">
                 <Rating value={place.rating} />
