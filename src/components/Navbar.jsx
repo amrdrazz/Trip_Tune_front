@@ -2,13 +2,15 @@ import { useState, useEffect } from 'react'
 import LOGO from '../assets/logo2.jpg'
 import { Link } from 'react-router-dom'
 import { getUser, logout } from '../api'
-import personas from '../assets/data/personas'
+import personas, { personaName } from '../assets/data/personas'
+import { useLang } from '../i18n.jsx'
 
 function Navbar() {
 
   const [ isLinksOpen, setIsLinksOpen ] = useState(false);
   const [ user, setUser ] = useState(getUser());
-  const personaName = Object.values(personas).find(p => p.vibe === user?.personality)?.name;
+  const { lang, t, toggleLang } = useLang();
+  const persona = Object.values(personas).find(p => p.vibe === user?.personality);
 
   useEffect(() => {
     const sync = () => setUser(getUser());
@@ -24,22 +26,23 @@ function Navbar() {
         </Link>
 
         <ul className={`links flex items-center gap-6 text-xl whitespace-nowrap ${isLinksOpen ? 'active' : ''}`}>
-          <li><Link to="/" onClick={() => setIsLinksOpen(false)}>Home</Link></li>
-          <li><Link to="/quiz" onClick={() => setIsLinksOpen(false)}>Quiz</Link></li>
-          <li><Link to="/destination" onClick={() => setIsLinksOpen(false)}>Destinations</Link></li>
-          <li><Link to="/hotels" onClick={() => setIsLinksOpen(false)}>Hotels</Link></li>
-          <li><Link to="/plan" onClick={() => setIsLinksOpen(false)}>AI Plan</Link></li>
-          <li><Link to="/contact" onClick={() => setIsLinksOpen(false)}>Contact</Link></li>
+          <li><Link to="/" onClick={() => setIsLinksOpen(false)}>{t('nav.home')}</Link></li>
+          <li><Link to="/quiz" onClick={() => setIsLinksOpen(false)}>{t('nav.quiz')}</Link></li>
+          <li><Link to="/destination" onClick={() => setIsLinksOpen(false)}>{t('nav.destinations')}</Link></li>
+          <li><Link to="/hotels" onClick={() => setIsLinksOpen(false)}>{t('nav.hotels')}</Link></li>
+          <li><Link to="/plan" onClick={() => setIsLinksOpen(false)}>{t('nav.plan')}</Link></li>
+          <li><Link to="/contact" onClick={() => setIsLinksOpen(false)}>{t('nav.contact')}</Link></li>
 
           { 
             isLinksOpen && (
               <li className="flex items-center gap-4 text-2xl w-[80%] justify-evenly">
+                <button onClick={() => { toggleLang(); setIsLinksOpen(false); }} className="lang-toggle font-bold p-2 bg-white border border-gray-400 rounded-lg text-nowrap cursor-pointer" title={t('nav.langTitle')}>{t('nav.lang')}</button>
                 {user ? (
-                  <button onClick={() => { logout(); setIsLinksOpen(false); }} className="font-bold p-2 bg-gray-300 rounded-lg text-nowrap cursor-pointer">Log out ({user.username})</button>
+                  <button onClick={() => { logout(); setIsLinksOpen(false); }} className="font-bold p-2 bg-gray-300 rounded-lg text-nowrap cursor-pointer">{t('nav.logout')} ({user.username})</button>
                 ) : (
                   <>
-                    <Link to="/register" onClick={() => setIsLinksOpen(false)} className="register-button font-bold p-2 bg-gray-300 rounded-lg transition-all hover:scale-105 hover:-translate-y-0.5 text-nowrap">Sign up</Link>
-                    <Link to="/login" onClick={() => setIsLinksOpen(false)} className="login-button font-bold  p-2 text-gray-700 bg-amber-300 rounded-lg transition-all hover:scale-105 hover:-translate-y-0.5 text-nowrap">Log in</Link>
+                    <Link to="/register" onClick={() => setIsLinksOpen(false)} className="register-button font-bold p-2 bg-gray-300 rounded-lg transition-all hover:scale-105 hover:-translate-y-0.5 text-nowrap">{t('nav.signup')}</Link>
+                    <Link to="/login" onClick={() => setIsLinksOpen(false)} className="login-button font-bold  p-2 text-gray-700 bg-amber-300 rounded-lg transition-all hover:scale-105 hover:-translate-y-0.5 text-nowrap">{t('nav.login')}</Link>
                   </>
                 )}
               </li>
@@ -51,13 +54,15 @@ function Navbar() {
           {user ? (
             <>
               <span className="font-bold text-gray-700">{user.username}</span>
-              {personaName && <span className="hidden min-[1400px]:inline-block whitespace-nowrap text-xs font-bold px-2 py-1 rounded-full bg-amber-100 text-amber-800" title="Your traveler type from the quiz">{personaName}</span>}
-              <button onClick={logout} className="font-bold p-2 bg-gray-300 rounded-lg transition-all hover:scale-105 hover:-translate-y-0.5 text-nowrap cursor-pointer">Log out</button>
+              <button onClick={toggleLang} className="lang-toggle font-bold p-2 bg-white border border-gray-400 rounded-lg transition-all hover:scale-105 hover:-translate-y-0.5 text-nowrap cursor-pointer" title={t('nav.langTitle')}>{t('nav.lang')}</button>
+              {persona && <span className="hidden min-[1400px]:inline-block whitespace-nowrap text-xs font-bold px-2 py-1 rounded-full bg-amber-100 text-amber-800" title="Your traveler type from the quiz">{personaName(persona, lang)}</span>}
+              <button onClick={logout} className="font-bold p-2 bg-gray-300 rounded-lg transition-all hover:scale-105 hover:-translate-y-0.5 text-nowrap cursor-pointer">{t('nav.logout')}</button>
             </>
           ) : (
             <>
-              <Link to="/register" className="register-button font-bold p-2 bg-gray-300 rounded-lg transition-all hover:scale-105 hover:-translate-y-0.5 text-nowrap">Sign up</Link>
-              <Link to="/login" className="login-button font-bold  p-2 text-gray-700 bg-amber-300 rounded-lg transition-all hover:scale-105 hover:-translate-y-0.5 text-nowrap">Log in</Link>
+              <button onClick={toggleLang} className="lang-toggle font-bold p-2 bg-white border border-gray-400 rounded-lg transition-all hover:scale-105 hover:-translate-y-0.5 text-nowrap cursor-pointer" title={t('nav.langTitle')}>{t('nav.lang')}</button>
+              <Link to="/register" className="register-button font-bold p-2 bg-gray-300 rounded-lg transition-all hover:scale-105 hover:-translate-y-0.5 text-nowrap">{t('nav.signup')}</Link>
+              <Link to="/login" className="login-button font-bold  p-2 text-gray-700 bg-amber-300 rounded-lg transition-all hover:scale-105 hover:-translate-y-0.5 text-nowrap">{t('nav.login')}</Link>
             </>
           )}
         </div>
@@ -67,7 +72,7 @@ function Navbar() {
             className="p-2 bg-gray-300 rounded-lg transition-all hover:scale-105 hover:-translate-y-0.5"
             onClick={() => setIsLinksOpen(!isLinksOpen)}
           >
-            {isLinksOpen ? 'Close' : 'Menu'}
+            {isLinksOpen ? t('nav.close') : t('nav.menu')}
           </button>
         </div>
       </nav>
