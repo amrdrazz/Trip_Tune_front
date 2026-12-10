@@ -4,6 +4,7 @@ import 'react-loading-skeleton/dist/skeleton.css'
 import { api, getToken } from '../api'
 import usePageTitle from '../hooks/usePageTitle'
 import { useLang } from '../i18n/useLang.js'
+import { localizePlan, localizePlace, cityName, areaName } from '../i18n/localize.js'
 
 // Each interest chip sends a few tags that exist in the places data.
 const interestOptions = [
@@ -30,7 +31,7 @@ function Photo({ src, alt, className }) {
 }
 
 function AIPlan() {
-  const { t } = useLang()
+  const { t, lang } = useLang()
   usePageTitle(t('plan.title'))
 
   // 1 day / 2 days / 3 days, and the Arabic forms يوم واحد / يومان / 3 أيام.
@@ -41,7 +42,8 @@ function AIPlan() {
   const [days, setDays] = useState(3)
   const [budget, setBudget] = useState('medium')
   const [interests, setInterests] = useState([])
-  const [plan, setPlan] = useState(null)
+  const [rawPlan, setPlan] = useState(null)
+  const plan = localizePlan(rawPlan, lang)
   const [loading, setLoading] = useState(false)
   const [regenerating, setRegenerating] = useState(false)
   const [seed, setSeed] = useState(null)
@@ -227,7 +229,7 @@ function AIPlan() {
               <div aria-busy="true" aria-label="Loading destinations"><Skeleton height={46} borderRadius={8} /></div>
             ) : (
               <select value={city} onChange={e => setCity(e.target.value)} className="border border-gray-400 rounded-lg p-2 text-lg">
-                {cities.map(c => <option key={c} value={c}>{c}</option>)}
+                {cities.map(c => <option key={c} value={c}>{cityName(c, lang)}</option>)}
               </select>
             )}
           </label>
@@ -285,7 +287,7 @@ function AIPlan() {
         <div className="absolute inset-0 bg-black/50" />
         <div className="relative h-full flex flex-col items-center justify-center text-center text-white px-4">
           <p className="uppercase tracking-widest text-amber-300 text-sm mb-2">{t('plan.eyebrow')}</p>
-          <h1 className="text-3xl md:text-5xl font-bold mb-3">{t('plan.headline', { dayCount: dayLabel(plan.days), city: plan.city })}</h1>
+          <h1 className="text-3xl md:text-5xl font-bold mb-3">{t('plan.headline', { dayCount: dayLabel(plan.days), city: cityName(plan.city, lang) })}</h1>
           <div className="flex flex-wrap justify-center gap-2 text-sm">
             <span className="bg-white/20 rounded-full px-3 py-1">💰 {t('plan.budgetChip', { label: t(budgetLabels[plan.budget]) })}</span>
             <span className="bg-white/20 rounded-full px-3 py-1">{t('plan.perDay', { value: plan.cost.perDay })}</span>
@@ -331,9 +333,9 @@ function AIPlan() {
             <Photo src={plan.hotel.image} alt={plan.hotel.name} className="w-full md:w-64 h-48 md:h-auto" />
             <div className="p-5">
               <p className="text-amber-600 font-bold text-sm uppercase">{t('plan.whereToStay')}</p>
-              <h2 className="text-2xl font-bold mb-1" dir="ltr">{plan.hotel.name}</h2>
-              <p className="text-gray-600 mb-2">📍 <span dir="ltr">{plan.hotel.location}</span></p>
-              <p className="text-gray-700 mb-2" dir="ltr">{plan.hotel.priceText}</p>
+              <h2 className="text-2xl font-bold mb-1" dir="auto">{plan.hotel.name}</h2>
+              <p className="text-gray-600 mb-2">📍 <span dir="auto">{plan.hotel.location}</span></p>
+              <p className="text-gray-700 mb-2" dir="auto">{plan.hotel.priceText}</p>
               {plan.hotel.rating && <p className="font-bold">⭐ {plan.hotel.rating}/5</p>}
             </div>
           </div>
@@ -350,7 +352,7 @@ function AIPlan() {
               <div className="absolute inset-0 bg-gradient-to-t from-black/70 to-transparent" />
               <div className="absolute bottom-0 p-5 text-white">
                 <span className="inline-block bg-amber-400 text-black font-bold rounded-full px-3 py-1 text-sm whitespace-nowrap">{t('plan.day', { n: d.day })}</span>
-                {d.area && <span className="ml-2 text-sm" dir="ltr">{d.area}</span>}
+                {d.area && <span className="ml-2 text-sm" dir="auto">{areaName(d.area, lang)}</span>}
               </div>
             </div>
 
@@ -369,7 +371,7 @@ function AIPlan() {
                           className="border border-gray-400 rounded-lg p-2 flex-1 min-w-52"
                         >
                           <option value={s.place.id}>{s.place.title}</option>
-                          {optionsFor(s.place.id).map(p => <option key={p.id} value={p.id}>{p.name}</option>)}
+                          {optionsFor(s.place.id).map(p => <option key={p.id} value={p.id}>{localizePlace(p, lang).name}</option>)}
                         </select>
                         <button
                           onClick={() => removeStop(dayIdx, i)}
@@ -380,9 +382,9 @@ function AIPlan() {
                         </button>
                       </div>
                     ) : (
-                      <h3 className="font-bold">{t(slotInfo[s.slot].labelKey)}: <span dir="ltr">{s.place.title}</span></h3>
+                      <h3 className="font-bold">{t(slotInfo[s.slot].labelKey)}: <span dir="auto">{s.place.title}</span></h3>
                     )}
-                    <p className="text-gray-700 mb-2" dir="ltr">{s.place.about}</p>
+                    <p className="text-gray-700 mb-2" dir="auto">{s.place.about}</p>
                     <div className="relative h-32 w-full md:w-64 rounded-lg overflow-hidden shadow">
                       <Photo src={s.place.image} alt={s.place.title} className="absolute inset-0 w-full h-full" />
                     </div>
@@ -408,7 +410,7 @@ function AIPlan() {
                     className="border border-gray-400 rounded-lg p-2 flex-1 min-w-52"
                   >
                     <option value="">{t('plan.pickPlace')}</option>
-                    {swapPlaces.filter(p => !usedIds.has(p.id)).map(p => <option key={p.id} value={p.id}>{p.name}</option>)}
+                    {swapPlaces.filter(p => !usedIds.has(p.id)).map(p => <option key={p.id} value={p.id}>{localizePlace(p, lang).name}</option>)}
                   </select>
                   <button onClick={() => addStop(dayIdx)} disabled={!addForm[dayIdx]?.placeId} className="btn-secondary">{t('plan.add')}</button>
                 </div>

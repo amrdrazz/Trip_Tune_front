@@ -1,9 +1,11 @@
 import SafeImage from './SafeImage'
 import { formatRating } from './Rating'
 import { useLang } from '../i18n/useLang.js'
+import { localizeHotel } from '../i18n/localize.js'
 
-function HotelModal({ hotel, isOpen, setIsOpen }) {
-    const { t } = useLang()
+function HotelModal({ hotel: rawHotel, isOpen, setIsOpen }) {
+    const { t, lang } = useLang()
+    const hotel = localizeHotel(rawHotel, lang)
   return (
     isOpen && (
     <div onClick={() => setIsOpen(false)} className="hotel-modal fixed top-0 left-0 w-full h-full flex justify-center z-50">
@@ -21,8 +23,8 @@ function HotelModal({ hotel, isOpen, setIsOpen }) {
             </div>
 
             <div className="hotel-details mt-4">
-                <p className="text-gray-700 mb-2" dir="ltr">{hotel.description}</p>
-                <p className="text-gray-700 mb-2"><strong>{t('modal.location')}</strong> <span dir="ltr">{hotel.location}</span></p>
+                <p className="text-gray-700 mb-2" dir="auto">{hotel.description}</p>
+                <p className="text-gray-700 mb-2"><strong>{t('modal.location')}</strong> <span dir="auto">{hotel.location}</span></p>
             </div>
 
             <div className="grid grid-cols-2 gap-4 mt-4">
@@ -31,11 +33,11 @@ function HotelModal({ hotel, isOpen, setIsOpen }) {
                 </div>
 
                 <div className="hotel-facilities mb-2 p-2 rounded-lg shadow-lg">
-                    <p className="text-gray-700"><strong>{t('modal.facilities')}</strong> <span dir="ltr">{hotel.facilities}</span></p>
+                    <p className="text-gray-700"><strong>{t('modal.facilities')}</strong> <span dir="auto">{hotel.facilities}</span></p>
                 </div>
 
                 <div className="hotel-price mb-2 p-2 rounded-lg shadow-lg">
-                    <p className="text-gray-700"><strong>{t('modal.price')}</strong> <span dir="ltr">{hotel.price}</span></p>
+                    <p className="text-gray-700"><strong>{t('modal.price')}</strong> <span dir="auto">{hotel.price}</span></p>
                 </div>
             </div>
 
