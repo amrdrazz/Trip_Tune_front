@@ -2,11 +2,13 @@ import { useState, useEffect } from 'react'
 import LOGO from '../assets/logo2.jpg'
 import { Link } from 'react-router-dom'
 import { getUser, logout } from '../api'
+import personas from '../assets/data/personas'
 
 function Navbar() {
 
   const [ isLinksOpen, setIsLinksOpen ] = useState(false);
   const [ user, setUser ] = useState(getUser());
+  const personaName = Object.values(personas).find(p => p.vibe === user?.personality)?.name;
 
   useEffect(() => {
     const sync = () => setUser(getUser());
@@ -49,6 +51,7 @@ function Navbar() {
           {user ? (
             <>
               <span className="font-bold text-gray-700">{user.username}</span>
+              {personaName && <span className="text-sm font-bold px-3 py-1 rounded-full bg-amber-100 text-amber-800">{personaName}</span>}
               <button onClick={logout} className="font-bold p-2 bg-gray-300 rounded-lg transition-all hover:scale-105 hover:-translate-y-0.5 text-nowrap cursor-pointer">Log out</button>
             </>
           ) : (

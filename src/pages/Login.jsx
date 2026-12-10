@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { useNavigate, Link } from 'react-router-dom'
 import PasswordInput from '../components/PasswordInput'
 import usePageTitle from '../hooks/usePageTitle'
-import { api, saveSession } from '../api'
+import { api, saveSession, saveUser, getPendingPersona, clearPendingPersona } from '../api'
 
 function Login() {
   usePageTitle('Log in')
@@ -19,7 +19,18 @@ function Login() {
     try {
       const { token, user } = await api.login({ identifier, password })
       saveSession(token, user)
-      navigate('/')
+      // A quiz taken before logging in: keep it on this account.
+      const pending = getPendingPersona()
+      if (pending && user.personality !== pending) {
+        try {
+          const { user: updated } = await api.updateMe({ personality: pending })
+          saveUser(updated)
+        } catch {
+          // The login itself worked; the quiz result can be retaken.
+        }
+      }
+      clearPendingPersona()
+      navigate(pending ? `/destination?persona=${pending}` : '/')
     } catch (err) {
       setError(err.message)
     } finally {
