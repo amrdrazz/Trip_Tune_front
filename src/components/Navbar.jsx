@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react'
 import LOGO from '../assets/logo2.jpg'
 import { Link } from 'react-router-dom'
-import { getUser, logout } from '../api'
+import { api, getToken, getUser, logout, saveUser } from '../api'
 import personas, { personaName } from '../assets/data/personas'
 import { useLang } from '../i18n/useLang.js'
 
@@ -15,6 +15,9 @@ function Navbar() {
   useEffect(() => {
     const sync = () => setUser(getUser());
     window.addEventListener('tt-auth', sync);
+    // The stored copy can be older than the account (a new role, a new username),
+    // so refresh it once when there is a token.
+    if (getToken()) api.me().then(({ user: fresh }) => saveUser(fresh)).catch(() => {});
     return () => window.removeEventListener('tt-auth', sync);
   }, []);
 

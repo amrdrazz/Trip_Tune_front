@@ -118,3 +118,10 @@ html[lang="ar"] .actions {
 .btn-secondary {
     @apply bg-gray-200 text-gray-800 font-bold rounded-lg px-4 py-2 cursor-pointer transition-all hover:bg-gray-300 disabled:opacity-60 disabled:cursor-not-allowed;
 }
+
+/* Nav and footer links get a full size tap target on a phone. */
+.navbar ul.links > li > a,
+footer nav a {
+    display: inline-block;
+    padding-block: 0.5rem;
+}

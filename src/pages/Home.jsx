@@ -47,7 +47,7 @@ function Home() {
             <p className="text-lg max-[800px]:text-base max-[800px]:text-wrap">{t('home.hero.sub')}</p>
             <Link to="/quiz" className="btn-primary text-3xl py-4 px-8 rounded-full shadow-2xl max-[800px]:text-xl">{t('home.hero.cta')}</Link>
             {counts && !counts.places ? null : (
-              <ul className="mt-4 max-w-[95%] flex items-center gap-7.5 text-lg max-[800px]:flex-wrap max-[800px]:justify-center">
+              <ul className="mt-4 max-w-[95%] flex flex-wrap items-center justify-center gap-x-7.5 gap-y-2 text-lg max-[800px]:gap-x-4 max-[800px]:text-base">
                 {stat(counts?.places, t('home.stat.places'))}
                 {stat(counts?.hotels, t('home.stat.hotels'))}
                 {stat(counts?.cities, t('home.stat.cities'))}
